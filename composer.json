@@ -1,0 +1,23 @@
+{
+    "name": "stardato/frame-spa-hyper",
+    "description": "Stardato — A Hypermedia-first UI framework for building SPAs with PHP, Datastar, and native Web Components.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": "^8.3",
+        "starfederation/datastar-php": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11"
+    },
+    "autoload": {
+        "psr-4": {
+            "Stardato\\": "core/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Stardato\\Tests\\": "tests/"
+        }
+    }
+}

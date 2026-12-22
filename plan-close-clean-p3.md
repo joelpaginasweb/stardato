@@ -1,0 +1,50 @@
+# Plan P3 — Cierre Técnico, Higiene del Repositorio y Documentación
+
+**Objetivo:** Resolver los puntos pendientes de prioridad P3 y hallazgos menores de `.agents/revision-opencode-stardato-v1.md`, dejando el `core/` endurecido, el repositorio limpio y listo para construir la Demo SPA.
+
+---
+
+## 1. Endurecimiento de `core/` y configuración
+
+1. **Header `Vary: X-Stardato-Navigation` (`core/Application.php`):**
+   - Incluir `Vary: X-Stardato-Navigation` tanto en respuestas de documento completo (`layouts/app.php`) como en respuestas SPA (`DatastarAdapter`) y respuestas de error, evitando que la caché del navegador mezcle HTML completo con streams SSE de la misma URL.
+2. **Prefijo estricto en `realpath` (`core/Router.php` y `core/Renderer.php`):**
+   - Verificar `str_starts_with($realFile, $this->pagesDir . DIRECTORY_SEPARATOR)` (y equivalente en `Renderer::resolveSafe`) para evitar falsos positivos con directorios hermanos que compartan prefijo.
+3. **Fallback seguro en `Application::errorResponse()` (`core/Application.php`):**
+   - Envolver `$renderer->renderLayout('app', ...)` en `try/catch` para que, si el propio layout falla, se devuelva el HTML mínimo de error sin provocar un segundo fallo.
+4. **Versionado y configuración por defecto (`composer.json`, `config/app.php`, `layouts/app.php`):**
+   - Fijar `starfederation/datastar-php` a `^1.0.3` en `composer.json`.
+   - Cambiar `'debug' => false` por defecto en `config/app.php` (o documentar su activación solo en desarrollo local).
+   - Mantener fijada la versión explícita del bundle de Datastar JS en `layouts/app.php` (`@v1.0.5`).
+
+---
+
+## 2. Higiene del repositorio y documentación
+
+1. **`.gitignore`:**
+   - Ignorar `vendor/`, `.phpunit.result.cache` y archivos locales de entorno/IDE si aparecen.
+2. **`LICENSE`:**
+   - Añadir licencia **MIT** en la raíz (según lo definido en `.agents/rfc-001.md`).
+3. **`README.md`:**
+   - Explicar qué es Stardato (UI/SPA Hypermedia framework, no full-stack).
+   - Requisitos (`PHP 8.3+`, `Composer`).
+   - Cómo ejecutar el proyecto en **WAMP/Apache** y con el servidor integrado de PHP (`php -S localhost:8000 -t public`).
+   - Cómo ejecutar la suite de pruebas (`vendor\bin\phpunit`).
+4. **Limpieza de archivos temporales:**
+   - Eliminar artefactos temporales de depuración y planes ya ejecutados (`bug-plan.png`, `plan.md`, `plan-layer-client-SPA-WComp.md`).
+
+---
+
+## 3. Alineación de `.agents/rfc-003.md`
+
+1. Actualizar los ejemplos de `.agents/rfc-003.md` para que coincidan con la implementación real del MVP:
+   - Closures de plantilla `$e(...)`, `$component(...)`, `$url(...)`, `$setTitle(...)` y acceso a `$props` en componentes.
+   - Ubicación actual de los assets en `public/assets/`.
+
+---
+
+## 4. Verificación
+
+- Ejecutar `php -l` en todos los archivos PHP de `core/`, `pages/`, `layouts/`, `components/` y `tests/`.
+- Añadir tests en `tests/Feature/ApplicationTest.php` verificando `Vary: X-Stardato-Navigation` y el fallback de error cuando falla el layout.
+- Ejecutar `vendor\bin\phpunit` y confirmar el 100 % de las pruebas en verde.
