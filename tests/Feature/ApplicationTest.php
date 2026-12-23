@@ -151,6 +151,98 @@ final class ApplicationTest extends TestCase
         $this->assertStringContainsString('data: signals {"count":8}', $output);
     }
 
+    public function testInternalServerErrorFullDocumentHidesExceptionMessage(): void
+    {
+        [$app, $baseDir] = $this->makeThrowingApp();
+
+        try {
+            $response = $app->handle($this->request('GET', '/boom'));
+
+            $this->assertSame(500, $response->status());
+            $this->assertStringContainsString('<!DOCTYPE html>', $response->content());
+            $this->assertStringContainsString('500', $response->content());
+            $this->assertStringContainsString('Internal Server Error', $response->content());
+            $this->assertStringNotContainsString('boom-secret', $response->content());
+        } finally {
+            $this->deleteDirectory($baseDir);
+        }
+    }
+
+    public function testInternalServerErrorSpaReturnsDatastarPatchElements(): void
+    {
+        [$app, $baseDir] = $this->makeThrowingApp();
+
+        try {
+            $response = $app->handle($this->request('GET', '/boom', spa: true));
+
+            $this->assertSame(500, $response->status());
+            $headers = $response->headers();
+            $this->assertSame('text/event-stream', $headers['Content-Type'] ?? null);
+            $this->assertStringContainsString('Error 500', rawurldecode($headers['X-Stardato-Title'] ?? ''));
+
+            $output = $this->captureStream($response);
+            $this->assertStringContainsString('event: datastar-patch-elements', $output);
+            $this->assertStringContainsString('500', $output);
+            $this->assertStringContainsString('Internal Server Error', $output);
+            $this->assertStringNotContainsString('boom-secret', $output);
+            $this->assertStringNotContainsString('<!DOCTYPE html>', $output);
+        } finally {
+            $this->deleteDirectory($baseDir);
+        }
+    }
+
+    /**
+     * Builds a throwaway Stardato app (in a temp dir) whose only page throws,
+     * so the 500 path can be characterized without shipping a broken route.
+     *
+     * @return array{Application, string}
+     */
+    private function makeThrowingApp(): array
+    {
+        $baseDir = sys_get_temp_dir() . DIRECTORY_SEPARATOR
+            . 'stardato-500-' . str_replace('.', '', uniqid('', true));
+
+        foreach (['config', 'pages', 'layouts', 'components'] as $dir) {
+            mkdir($baseDir . DIRECTORY_SEPARATOR . $dir, 0777, true);
+        }
+
+        file_put_contents(
+            $baseDir . DIRECTORY_SEPARATOR . 'config' . DIRECTORY_SEPARATOR . 'app.php',
+            "<?php return ['debug' => false, 'paths' => ['pages' => 'pages', 'layouts' => 'layouts', 'components' => 'components']];"
+        );
+        file_put_contents(
+            $baseDir . DIRECTORY_SEPARATOR . 'pages' . DIRECTORY_SEPARATOR . 'boom.php',
+            "<?php echo 'partial'; throw new \\RuntimeException('boom-secret');"
+        );
+        file_put_contents(
+            $baseDir . DIRECTORY_SEPARATOR . 'layouts' . DIRECTORY_SEPARATOR . 'app.php',
+            '<!DOCTYPE html><html><head><title><?= $e($title) ?></title></head><body><main id="stardato-page"><?= $slot ?></main></body></html>'
+        );
+
+        return [new Application($baseDir), $baseDir];
+    }
+
+    private function deleteDirectory(string $dir): void
+    {
+        $entries = scandir($dir) ?: [];
+
+        foreach ($entries as $entry) {
+            if ($entry === '.' || $entry === '..') {
+                continue;
+            }
+
+            $path = $dir . DIRECTORY_SEPARATOR . $entry;
+
+            if (is_dir($path)) {
+                $this->deleteDirectory($path);
+            } else {
+                unlink($path);
+            }
+        }
+
+        rmdir($dir);
+    }
+
     /**
      * @param array<string, mixed> $query
      */

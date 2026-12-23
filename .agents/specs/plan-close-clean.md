@@ -1,6 +1,8 @@
 # Plan P3 — Cierre Técnico, Higiene del Repositorio y Documentación
 
-**Objetivo:** Resolver los puntos pendientes de prioridad P3 y hallazgos menores de `.agents/revision-opencode-stardato-v1.md`, dejando el `core/` endurecido, el repositorio limpio y listo para construir la Demo SPA.
+**Status:** pending
+
+**Objetivo:** Resolver los puntos pendientes de prioridad P3 y hallazgos menores de `.agents/specs/plan-opencode-stardato.md`, dejando el `core/` endurecido, el repositorio limpio y listo para construir la Demo SPA.
 
 ---
 
@@ -24,7 +26,7 @@
 1. **`.gitignore`:**
    - Ignorar `vendor/`, `.phpunit.result.cache` y archivos locales de entorno/IDE si aparecen.
 2. **`LICENSE`:**
-   - Añadir licencia **MIT** en la raíz (según lo definido en `.agents/rfc-001.md`).
+   - Añadir licencia **MIT** en la raíz (según lo definido en `.agents/rfcs/rfc-001.md`).
 3. **`README.md`:**
    - Explicar qué es Stardato (UI/SPA Hypermedia framework, no full-stack).
    - Requisitos (`PHP 8.3+`, `Composer`).
@@ -35,9 +37,9 @@
 
 ---
 
-## 3. Alineación de `.agents/rfc-003.md`
+## 3. Alineación de `.agents/rfcs/rfc-003.md`
 
-1. Actualizar los ejemplos de `.agents/rfc-003.md` para que coincidan con la implementación real del MVP:
+1. Actualizar los ejemplos de `.agents/rfcs/rfc-003.md` para que coincidan con la implementación real del MVP:
    - Closures de plantilla `$e(...)`, `$component(...)`, `$url(...)`, `$setTitle(...)` y acceso a `$props` en componentes.
    - Ubicación actual de los assets en `public/assets/`.
 

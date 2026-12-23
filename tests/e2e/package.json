@@ -1,0 +1,11 @@
+{
+  "name": "stardato-e2e",
+  "private": true,
+  "description": "Browser E2E tests for Stardato (dev-only, never required in production).",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0"
+  }
+}

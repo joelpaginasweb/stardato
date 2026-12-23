@@ -4,7 +4,7 @@
 
 [![PHP 8.3+](https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white)](https://www.php.net/)
 [![Datastar](https://img.shields.io/badge/Hypermedia-Datastar-4F46E5)](https://data-star.dev/)
-[![Status](https://img.shields.io/badge/status-early%20prototype-orange)](#roadmap--status)
+[![Status](https://img.shields.io/badge/status-early%20prototype-orange)](.agents/specs/tasks.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 > **Status:** Early Prototype (`v0.2.0-dev`). The minimal core, Datastar SSE integration, SPA morphing navigation, Web Component isolation demo, and PHPUnit test suite are up and running. Looking for contributors!
@@ -72,6 +72,15 @@ vendor/bin/phpunit
 ```
 *(Windows: `vendor\bin\phpunit`)*
 
+Browser E2E tests (Playwright, dev-only — Node is never required in production):
+
+```bash
+cd tests/e2e
+npm install
+npx playwright install chromium
+npm test
+```
+
 ---
 
 ## Project Structure
@@ -92,7 +101,7 @@ stardato/
 ├── public/             # Web root (index.php, .htaccess, assets/navigation.js, assets/stardato-pad.js)
 ├── config/             # Minimal UI configuration (app.php)
 ├── tests/              # PHPUnit Unit & Feature suites
-└── .agents/            # Architectural RFCs (rfc-001..003) & technical review notes
+└── .agents/            # Agent knowledge base: rfcs/ (specs), specs/ (pending plans & tasks), archive-done/ (completed)
 ```
 
 ---
@@ -142,18 +151,9 @@ We welcome contributors who share a passion for **Hypermedia, clean PHP, and web
 
 Before making changes, please read:
 1. [`AGENTS.md`](AGENTS.md) — Core rules, strict boundaries (what Stardato is and is not), and coding conventions.
-2. [`.agents/rfc-001.md`](.agents/rfc-001.md), [`.agents/rfc-002.md`](.agents/rfc-002.md), [`.agents/rfc-003.md`](.agents/rfc-003.md) — Vision, technical contracts, and MVP specification.
+2. [`.agents/rfcs/rfc-001.md`](.agents/rfcs/rfc-001.md), [`.agents/rfcs/rfc-002.md`](.agents/rfcs/rfc-002.md), [`.agents/rfcs/rfc-003.md`](.agents/rfcs/rfc-003.md) — Vision, technical contracts, and MVP specification.
 
-### Roadmap & Status
-- [x] Minimal PHP UI core (file-based routing with `[param]`, `404`/`405`, isolated `Renderer`, safe output buffering)
-- [x] Official `starfederation/datastar-php` SSE integration (`datastar-patch-elements` & `datastar-patch-signals`)
-- [x] SPA navigation engine (`navigation.js`) with Datastar morphing on `#stardato-page`, `History API`, scroll restoration & `View Transitions`
-- [x] Native Web Components contract (`data-ignore-morph` + `CustomEvent` *"Props down, events up"*)
-- [x] PHPUnit Unit & Feature test suite (`Application::handle()`)
-- [ ] **P3 Hardening & Packaging** ([`plan-close-clean-p3.md`](plan-close-clean-p3.md)): `Vary: X-Stardato-Navigation`, strict `realpath` prefix guards, Composer library packaging
-- [ ] **Reference Demo SPA** ([`plan-build-demoSPA.md`](plan-build-demoSPA.md)): TaskBoard/Workspace SPA with live Datastar filtering, reactive validation & external API consumption
-- [ ] **Browser E2E Tests:** Playwright suite covering navigation, layout persistence, morphing protection & no-JS fallback
-- [ ] **Future Multi-Backend Adapters:** Reuse the `navigation.js` + `#stardato-page` client contract for **Go**, **Rust**, or **ASP.NET Core**
+
 
 ### Pull Requests
 1. Fork the repository and create a branch for your change.
