@@ -4,10 +4,10 @@
 
 [![PHP 8.3+](https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white)](https://www.php.net/)
 [![Datastar](https://img.shields.io/badge/Hypermedia-Datastar-4F46E5)](https://data-star.dev/)
-[![Status](https://img.shields.io/badge/status-early%20prototype-orange)](.agents/specs/tasks.md)
+[![Status](https://img.shields.io/badge/status-v0.2.0-blue)](.agents/specs/tasks.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-> **Status:** Early Prototype (`v0.2.0-dev`). The minimal core, Datastar SSE integration, SPA morphing navigation, Web Component isolation demo, and PHPUnit test suite are up and running. Looking for contributors!
+> **Status:** `v0.2.0` (post-`plan-upgrade-v2`, verified). Minimal core, Datastar SSE integration, SPA morphing navigation, Web Component isolation, BFF `ApiClient`, nested layouts, Streaming SSR, prefetch, CSRF/CSP guards, debug overlay, and PHPUnit + Playwright suites are verified. Ready for contributor feedback and production pilot projects.
 
 ---
 
@@ -28,7 +28,7 @@ Modern SPA development often forces teams into heavy client-side stacks—Virtua
 
 | Layer | Technology | Responsibility |
 |---|---|---|
-| **Server UI Engine** | PHP 8.3+ & [`starfederation/datastar-php`](https://github.com/starfederation/datastar-php) | File-based UI routing (`pages/`), persistent & nested layouts (`layouts/`), isolated PHP components (`components/`), and SSE responses (`datastar-patch-elements`, `datastar-patch-signals`). |
+| **Server UI Engine** | PHP 8.3+ & [`starfederation/datastar-php`](https://github.com/starfederation/datastar-php) | File-based UI routing (`pages/`), persistent & nested layouts (`layouts/`), isolated PHP components (`components/`), SSE responses (`datastar-patch-elements`, `datastar-patch-signals`), and BFF outbound HTTP client (`ApiClient`) for external APIs. |
 | **Browser Hypermedia Engine** | [Datastar](https://data-star.dev/) | Declarative requests (`@get`, `@post`), reactive signals (`data-signals`), SSE streams, and DOM morphing. |
 | **SPA Navigation** | Vanilla JS (`public/assets/navigation.js`) | Link and `<form>` interception, `History API` (`pushState` / `popstate`), scroll restoration, `AbortController`, optional `View Transitions API`, global `data-stardato-loading` state and server-driven `X-Stardato-Redirect`. |
 | **60 FPS Complex Controls** | Native Web Components | Isolated Custom Elements (`CustomEvent`, optional Shadow DOM) used **only on demand** (editors, canvas, charts, drag-and-drop), protected from morphing via `data-ignore-morph`. |
@@ -64,6 +64,7 @@ Modern SPA development often forces teams into heavy client-side stacks—Virtua
 ### Security & observability (v2)
 
 - **CSRF/Origin guard:** mutating requests (`POST`/`PUT`/`PATCH`/`DELETE`) must carry a same-origin `Origin` (or `Referer` fallback), an allowlisted origin (`security.allowed_origins`), or `Sec-Fetch-Site: same-origin|same-site`; otherwise `403`. Disable only for machine-to-machine callers via `security.csrf => false`. (Sessionless by design: Stardato owns no sessions or auth.)
+- **Set-Cookie forwarding (opt-in):** `ApiClient` forwards browser context headers (`Authorization`, `Cookie`, `Accept-Language` by default) to the API in one direction. By default, `Set-Cookie` from the API is **not** relayed to the browser. Enable one-way relay with `api.forward_set_cookie => true` in `config/app.php` only when Stardato acts as a cookie-based auth proxy for an external backend; sanitize according to your needs. For most setups, prefer Bearer tokens or auth calls directly from the browser to the API.
 - **CSP nonces:** set `security.csp_nonce` (fixed string, or `true` for a random per-request value). `Renderer`-emitted scripts/styles (`$jsonData`, `$importMap`, `$assetCss`) carry it automatically; layouts can apply `$cspNonce` to their own tags.
 - **Debug overlay:** with `debug => true`, unhandled `500`s render a clean overlay (exception class/message, throw point, bounded trace without argument values) instead of the generic page — only in debug mode.
 - **Traces:** `ApiClient` measures `elapsedMs()` per response and can `error_log` timings (`api.trace => true`); with `debug => true`, SSE patch events are logged as `[stardato-sse] ...`.
@@ -133,22 +134,24 @@ Total client JavaScript: **≈49 KB raw / ≈18.5 KB gzip** (Datastar bundle + `
 
 ```text
 stardato/
-├── core/               # Minimal PHP UI core (7 focused classes)
+├── core/               # Minimal PHP UI core (9 focused classes)
 │   ├── Application.php
 │   ├── Router.php
 │   ├── Request.php
 │   ├── Response.php
 │   ├── Renderer.php
 │   ├── DatastarAdapter.php
-│   └── HttpException.php
-├── pages/              # File-based UI routes (index.php dashboard, tasks/, settings.php, products/[id].php, api/* endpoints)
-├── layouts/            # Persistent HTML shells (app.php with #stardato-app sidebar shell & #stardato-page)
-├── components/         # Reusable PHP UI components (props + slots, incl. tasks/)
+│   ├── HttpException.php
+│   ├── ApiClient.php        # BFF outbound HTTP client (curl_multi, concurrent)
+│   └── ApiResponse.php      # Value object for API responses (incl. validation signals)
+├── pages/              # File-based UI routes (index.php dashboard, tasks/, settings.php, products/[id].php, api/* endpoints, docs/[...slug].php, streaming.php)
+├── layouts/            # Persistent HTML shells (app.php with #stardato-app shell & #stardato-page)
+├── components/         # Reusable PHP UI components (props + slots, incl. tasks/task-list.php, tasks/task-detail.php, tasks/priority-slider.php)
 ├── demo/               # Reference Demo SPA only: JSON TaskStore + seed (outside core/, not framework code)
 ├── public/             # Web root (index.php, .htaccess, assets/navigation.js, assets/stardato-*.js)
 ├── config/             # Minimal UI configuration (app.php)
-├── tests/              # PHPUnit Unit & Feature suites
-└── .agents/            # Agent knowledge base: rfcs/ (specs), specs/ (pending plans & tasks), archive-done/ (completed)
+├── tests/              # PHPUnit Unit & Feature suites; Playwright E2E in tests/e2e/
+└── .agents/            # Agent knowledge base: rfcs/ (specs), specs/ (plans & tasks), archive-done/ (completed & verified)
 ```
 
 ---
@@ -211,6 +214,13 @@ Pages act as a thin BFF over any external REST/JSON backend (Laravel, Symfony, A
 - Context headers (`Authorization`, `Cookie`, `Accept-Language`) are forwarded from the current request — allowlist configurable via `api.forward_headers`.
 - Idempotent `GET`s retry on transport errors/502/503/504 (configurable); mutations never retry. Network failures return `ApiResponse` with `status() === 0` instead of throwing.
 - External `422` payloads (Laravel/ASP.NET shapes) map to Datastar signals: `return $datastar->patchSignals($response->validationSignals());`
+- `Set-Cookie` from the API is **not** forwarded to the browser by default. Enable one-way relay with `api.forward_set_cookie => true` when Stardato proxies cookie auth from an external backend.
+
+---
+### Known limitations (tracked in `.agents/specs/plan.md`)
+
+- **Streaming `$defer` runs producers sequentially** within a single shell. PHP has no Fibers/event-loop in `core()`; to keep independent API calls parallel, fan out inside each producer with `$api->concurrent([...])`.
+- **BFF `Set-Cookie` is one-way by default:** browser context headers go to the API; API `Set-Cookie` is not relayed back unless `api.forward_set_cookie => true` is set in `config/app.php`.
 
 ---
 
