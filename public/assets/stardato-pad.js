@@ -34,12 +34,24 @@ class StardatoPad extends HTMLElement {
     }
 
     connectedCallback() {
+        // Fase 4 bridge: optional hydration JSON (<script type="application/json">)
+        // referenced via data-props; label/note seed the initial state.
+        const hydrated = window.StardatoProps?.read(this);
+        if (hydrated) {
+            if (typeof hydrated.note === 'string') {
+                this._note = hydrated.note;
+            }
+            if (typeof hydrated.label === 'string') {
+                this._propsLabel = hydrated.label;
+            }
+        }
+
         if (!this._built) {
             this._build();
         }
 
         if (this._labelEl) {
-            this._labelEl.textContent = this.getAttribute('label') || 'Web Component';
+            this._labelEl.textContent = this._propsLabel || this.getAttribute('label') || 'Web Component';
         }
         if (this._countEl) {
             this._countEl.textContent = String(this._clicks);

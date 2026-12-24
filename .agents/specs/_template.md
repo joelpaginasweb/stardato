@@ -1,30 +1,32 @@
-# Plan — <Título>
+# Plan — <Title>
 
 **Status:** pending <!-- pending | in-progress | verified -->
-**Fuente:** `<cláusulas RFC aplicables, ej. rfc-002.md:163-169>`
+**Source:** `<applicable RFC clauses, e.g. rfc-002.md:163-169>`
 
-## Contexto
+## Context
 
-<Problema o brecha que este plan cierra, en 2-4 líneas. Enlazar la revisión/RFC que lo origina.>
+<Problem or gap this plan closes, in 2-4 lines. Link the review/RFC it originates from.>
 
-## Requisitos
+## Requirements
 
-- <Requisito verificable, derivado de la fuente citada.>
+- <Verifiable requirement, derived from the cited source.>
 
-## Fuera de alcance
+## Out of scope
 
-- <Explícito: lo que este plan NO hace, para evitar expansión silenciosa.>
+- <Explicit: what this plan does NOT do, to prevent silent scope creep.>
 
-## Tareas
+## Tasks
 
-- [ ] <Tarea enlazada desde `.agents/specs/tasks.md`.>
+- [ ] <Task linked from `.agents/specs/tasks.md`.>
 
-## Criterios de aceptación
+## Acceptance criteria
 
-- [ ] <Criterio observable. Solo se marca con evidencia ejecutable.>
+- [ ] <Observable criterion. Only check with executable evidence.>
 
-## Evidencia de verificación
+## Verification evidence
 
-- Comando: `<comando exacto>`
-- Tests: `<archivo(s) de test>`
-- Resultado: <salida/resumen al cerrar; vacío mientras esté pendiente>
+- Command: `<exact command>`
+- Tests: `<test file(s)>`
+
+
+- Result: <output/summary when closing; empty while pending>

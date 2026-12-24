@@ -13,6 +13,8 @@ final class Request
         private readonly array $query = [],
         private readonly array $input = [],
         private readonly array $headers = [],
+        private readonly string $host = '',
+        private readonly string $scheme = 'http',
     ) {}
 
     public static function fromGlobals(): self
@@ -38,19 +40,48 @@ final class Request
             }
         }
 
+        $input = $_POST;
+
+        // Fase 2: form-encoded bodies on PUT/PATCH/DELETE do not populate
+        // $_POST; parse php://input so $request->input() works uniformly.
+        // (Datastar JSON signal bodies are read separately via the SDK.)
+        if (in_array($method, ['PUT', 'PATCH', 'DELETE'], true)
+            && str_contains((string) ($_SERVER['CONTENT_TYPE'] ?? ''), 'application/x-www-form-urlencoded')) {
+            parse_str((string) file_get_contents('php://input'), $parsed);
+            $input = is_array($parsed) ? $parsed : [];
+        }
+
+        $forwardedProto = strtolower(trim((string) (explode(',', (string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''))[0] ?? '')));
+        $scheme = ($forwardedProto === 'https'
+            || (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'))
+            ? 'https'
+            : 'http';
+
         return new self(
             method: $method,
             path: $path,
             basePath: $basePath,
             query: $_GET,
-            input: $_POST,
+            input: $input,
             headers: $headers,
+            host: (string) ($_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? ''),
+            scheme: $scheme,
         );
     }
 
     public function method(): string
     {
         return $this->method;
+    }
+
+    public function host(): string
+    {
+        return $this->host;
+    }
+
+    public function scheme(): string
+    {
+        return $this->scheme;
     }
 
     public function path(): string

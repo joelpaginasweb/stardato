@@ -6,6 +6,17 @@ namespace Stardato;
 
 final class Router
 {
+    /** @var list<string> */
+    private const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
+
+    /**
+     * Page files that are framework conventions, never direct routes:
+     * `_layout.php` wrappers and the custom error pages.
+     *
+     * @var list<string>
+     */
+    private const RESERVED = ['_layout', '404', '500'];
+
     private readonly string $pagesDir;
 
     public function __construct(string $pagesDir)
@@ -20,7 +31,13 @@ final class Router
     /**
      * Resolves a URI path to a PHP file inside pages/ and its route parameters.
      *
-     * @return array{file: string, params: array<string, string>}
+     * Routing conventions (Fase 2, v2): static files/dirs win over
+     * `[param]` segments, which win over `[...catchAll].php` files (the
+     * param receives the remaining path joined with `/`). Directories
+     * named `(group)` are transparent route groups: they organize files
+     * without consuming a URL segment.
+     *
+     * @return array{file: string, params: array<string, string>, layouts: list<string>}
      */
     public function resolve(string $path, string $method = 'GET'): array
     {
@@ -45,15 +62,54 @@ final class Router
         }
 
         $realFile = realpath($file);
-        if ($realFile === false || !str_starts_with($realFile, $this->pagesDir)) {
+        if ($realFile === false || !str_starts_with($realFile, $this->pagesDir . DIRECTORY_SEPARATOR)) {
             throw new HttpException(404, 'Not Found');
         }
 
-        if (!in_array(strtoupper($method), ['GET', 'POST'], true)) {
-            throw new HttpException(405, 'Method Not Allowed', ['Allow' => 'GET, POST']);
+        if (!in_array(strtoupper($method), self::METHODS, true)) {
+            throw new HttpException(405, 'Method Not Allowed', ['Allow' => implode(', ', self::METHODS)]);
         }
 
-        return ['file' => $realFile, 'params' => $params];
+        return ['file' => $realFile, 'params' => $params, 'layouts' => $this->layoutChain($realFile)];
+    }
+
+    /**
+     * `_layout.php` files from the pages root down to the matched page's
+     * directory, outermost first (Fase 2 nested layouts). Route-group and
+     * dynamic directories on the file's path participate naturally.
+     *
+     * @return list<string>
+     */
+    public function layoutChain(string $file): array
+    {
+        $dir = dirname($file);
+        $parts = [];
+
+        while ($dir !== $this->pagesDir) {
+            $parts[] = basename($dir);
+            $parent = dirname($dir);
+            if ($parent === $dir) {
+                break;
+            }
+            $dir = $parent;
+        }
+
+        $chain = [];
+        $current = $this->pagesDir;
+        $candidates = [null, ...array_reverse($parts)];
+
+        foreach ($candidates as $part) {
+            if ($part !== null) {
+                $current .= DIRECTORY_SEPARATOR . $part;
+            }
+
+            $layout = $current . DIRECTORY_SEPARATOR . '_layout.php';
+            if (is_file($layout)) {
+                $chain[] = $layout;
+            }
+        }
+
+        return $chain;
     }
 
     /**
@@ -64,14 +120,18 @@ final class Router
     {
         if ($segments === []) {
             $index = $dir . DIRECTORY_SEPARATOR . 'index.php';
-            return is_file($index) ? $index : null;
+            if (is_file($index)) {
+                return $index;
+            }
+
+            return $this->matchInGroups($dir, [], $params);
         }
 
         $head = $segments[0];
         $tail = array_slice($segments, 1);
 
-        // 1. Static file match (leaf)
-        if ($tail === []) {
+        // 1. Static file match (leaf); _layout/404/500 are conventions, not routes
+        if ($tail === [] && !in_array($head, self::RESERVED, true)) {
             $staticFile = $dir . DIRECTORY_SEPARATOR . $head . '.php';
             if (is_file($staticFile)) {
                 return $staticFile;
@@ -87,7 +147,13 @@ final class Router
             }
         }
 
-        // 3. Dynamic [param] file or directory match
+        // 3. Route groups `(name)/`: transparent, consume no segment
+        $match = $this->matchInGroups($dir, $segments, $params);
+        if ($match !== null) {
+            return $match;
+        }
+
+        // 4. Dynamic [param] file or directory match
         $entries = scandir($dir) ?: [];
         foreach ($entries as $entry) {
             if (!preg_match('/^\[([a-zA-Z_][a-zA-Z0-9_]*)\](\.php)?$/', $entry, $m)) {
@@ -110,6 +176,50 @@ final class Router
                     $params = $subParams;
                     return $match;
                 }
+            }
+        }
+
+        // 5. Catch-all [...param].php file: lowest priority, eats the rest
+        foreach ($entries as $entry) {
+            if (!preg_match('/^\[\.\.\.([a-zA-Z_][a-zA-Z0-9_]*)\]\.php$/', $entry, $m)) {
+                continue;
+            }
+
+            $full = $dir . DIRECTORY_SEPARATOR . $entry;
+            if (is_file($full)) {
+                $params[$m[1]] = implode('/', $segments);
+
+                return $full;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Tries each `(group)` subdirectory without consuming URL segments.
+     *
+     * @param string[] $segments
+     * @param array<string, string> $params
+     */
+    private function matchInGroups(string $dir, array $segments, array &$params): ?string
+    {
+        foreach (scandir($dir) ?: [] as $entry) {
+            if (!preg_match('/^\([^)]+\)$/', $entry)) {
+                continue;
+            }
+
+            $groupDir = $dir . DIRECTORY_SEPARATOR . $entry;
+            if (!is_dir($groupDir)) {
+                continue;
+            }
+
+            $subParams = $params;
+            $match = $this->matchSegments($groupDir, $segments, $subParams);
+            if ($match !== null) {
+                $params = $subParams;
+
+                return $match;
             }
         }
 

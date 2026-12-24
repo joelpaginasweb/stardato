@@ -22,8 +22,16 @@ final class RouterTest extends TestCase
         $this->writePage('index.php');
         $this->writePage('about.php');
         $this->writePage('[slug].php');
+        $this->writePage('_layout.php');
         $this->writePage('products/[id].php');
         $this->writePage('users/[id]/posts/[postId].php');
+        $this->writePage('docs/[page].php');
+        $this->writePage('docs/[...slug].php');
+        $this->writePage('docs/_layout.php');
+        $this->writePage('docs/nested/_layout.php');
+        $this->writePage('docs/nested/page.php');
+        $this->writePage('(shop)/index.php');
+        $this->writePage('(shop)/cart.php');
 
         $this->router = new Router($this->pagesDir);
     }
@@ -99,10 +107,8 @@ final class RouterTest extends TestCase
     public static function unsupportedMethodProvider(): array
     {
         return [
-            'PUT' => ['PUT'],
-            'PATCH' => ['PATCH'],
-            'DELETE' => ['DELETE'],
             'HEAD' => ['HEAD'],
+            'OPTIONS' => ['OPTIONS'],
         ];
     }
 
@@ -114,8 +120,62 @@ final class RouterTest extends TestCase
             $this->fail("Expected HttpException 405 for method $method.");
         } catch (HttpException $e) {
             $this->assertSame(405, $e->statusCode());
-            $this->assertSame(['Allow' => 'GET, POST'], $e->headers());
+            $this->assertSame(['Allow' => 'GET, POST, PUT, PATCH, DELETE'], $e->headers());
         }
+    }
+
+    public function testCatchAllMatchesRemainingSegments(): void
+    {
+        $route = $this->router->resolve('/docs/guia/instalacion/linux');
+
+        $this->assertStringEndsWith('docs/[...slug].php', $this->normalize($route['file']));
+        $this->assertSame(['slug' => 'guia/instalacion/linux'], $route['params']);
+    }
+
+    public function testDynamicParamWinsOverCatchAllForSingleSegment(): void
+    {
+        $route = $this->router->resolve('/docs/intro');
+
+        $this->assertStringEndsWith('docs/[page].php', $this->normalize($route['file']));
+        $this->assertSame(['page' => 'intro'], $route['params']);
+    }
+
+    public function testRouteGroupIsTransparentInUrl(): void
+    {
+        $route = $this->router->resolve('/cart');
+
+        $this->assertStringEndsWith('(shop)/cart.php', $this->normalize($route['file']));
+        $this->assertSame([], $route['params']);
+    }
+
+    public function testRootIndexWinsOverRouteGroupIndex(): void
+    {
+        $route = $this->router->resolve('/');
+
+        $this->assertStringEndsWith('/index.php', $this->normalize($route['file']));
+        $this->assertStringNotContainsString('(shop)', $this->normalize($route['file']));
+    }
+
+    public function testLayoutChainIsOutermostFirst(): void
+    {
+        $route = $this->router->resolve('/docs/nested/page');
+        $ds = DIRECTORY_SEPARATOR;
+
+        $this->assertSame([
+            $this->pagesDir . $ds . '_layout.php',
+            $this->pagesDir . $ds . 'docs' . $ds . '_layout.php',
+            $this->pagesDir . $ds . 'docs' . $ds . 'nested' . $ds . '_layout.php',
+        ], $route['layouts']);
+    }
+
+    public function testRootRouteHasRootLayoutOnly(): void
+    {
+        $route = $this->router->resolve('/');
+
+        $this->assertSame(
+            [$this->pagesDir . DIRECTORY_SEPARATOR . '_layout.php'],
+            $route['layouts'],
+        );
     }
 
     public function testNotFoundTakesPriorityOverMethodNotAllowed(): void
@@ -137,6 +197,9 @@ final class RouterTest extends TestCase
         return [
             'GET' => ['GET'],
             'POST' => ['POST'],
+            'PUT' => ['PUT'],
+            'PATCH' => ['PATCH'],
+            'DELETE' => ['DELETE'],
             'default GET' => [''],
         ];
     }

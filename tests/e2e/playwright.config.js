@@ -1,5 +1,12 @@
 // @ts-check
+const fs = require('node:fs');
+const path = require('node:path');
 const { defineConfig } = require('@playwright/test');
+
+// Isolate the demo TaskStore in a throwaway copy of the seed so E2E runs
+// never mutate the developer's data/tasks.json (plan-build-demoSPA.md §2).
+const demoData = path.join(__dirname, '.demo-tasks.json');
+fs.copyFileSync(path.join(__dirname, '..', '..', 'demo', 'tasks.seed.json'), demoData);
 
 module.exports = defineConfig({
   testDir: '.',
@@ -15,5 +22,8 @@ module.exports = defineConfig({
     url: 'http://127.0.0.1:8765/',
     reuseExistingServer: false,
     timeout: 30_000,
+    env: {
+      STARDATO_DEMO_DATA: demoData,
+    },
   },
 });

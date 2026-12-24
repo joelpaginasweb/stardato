@@ -7,22 +7,26 @@
     <title><?= $e($title ?? 'Stardato App') ?></title>
     <link rel="stylesheet" href="<?= $e($url('/assets/app.css')) ?>">
     <script type="module" src="https://cdn.jsdelivr.net/gh/starfederation/datastar@v1.0.5/bundles/datastar.js"></script>
+    <script type="module" src="<?= $e($url('/assets/stardato-props.js')) ?>"></script>
     <script type="module" src="<?= $e($url('/assets/stardato-pad.js')) ?>"></script>
+    <script type="module" src="<?= $e($url('/assets/stardato-priority-slider.js')) ?>"></script>
     <script type="module" src="<?= $e($url('/assets/navigation.js')) ?>"></script>
 </head>
 <body>
     <div id="stardato-app">
-        <header class="site-header">
+        <aside class="site-sidebar">
             <?= $component('navigation/navbar') ?>
-        </header>
+        </aside>
 
-        <main id="stardato-page">
-            <?= $slot ?>
-        </main>
+        <div class="app-main">
+            <main id="stardato-page">
+                <?= $slot ?>
+            </main>
 
-        <footer class="site-footer">
-            <p>Stardato Hypermedia SPA Prototype · PHP + Datastar + Native Web Components</p>
-        </footer>
+            <footer class="site-footer">
+                <p>Stardato Hypermedia SPA Prototype · PHP + Datastar + Native Web Components</p>
+            </footer>
+        </div>
     </div>
 </body>
 </html>
