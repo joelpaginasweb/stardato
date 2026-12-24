@@ -616,6 +616,112 @@ final class ApplicationTest extends TestCase
         $this->assertSame('http://external.test/ping', $calls[0]['url']);
     }
 
+    // --- plan-streaming-BFF: opt-in Set-Cookie relay ---
+
+    private function cookieTransport(array &$calls): callable
+    {
+        return static function (array $requests) use (&$calls): array {
+            $calls = array_merge($calls, $requests);
+
+            return [[
+                'status' => 200,
+                'headers' => ['set-cookie' => 'session=abc; HttpOnly; Path=/; SameSite=Lax'],
+                'body' => (string) json_encode(['name' => 'Ada desde la API externa']),
+                'error' => null,
+            ]];
+        };
+    }
+
+    private function assertNoSetCookieHeader(Response $response): void
+    {
+        foreach (array_keys($response->headers()) as $name) {
+            $this->assertNotSame('set-cookie', strtolower((string) $name), 'API Set-Cookie must not be relayed when disabled.');
+        }
+    }
+
+    public function testForwardSetCookieEnabledRelaysApiCookieOnFullDocument(): void
+    {
+        $calls = [];
+        [$app, $baseDir] = $this->makeApiApp($this->cookieTransport($calls), forwardSetCookie: true);
+
+        try {
+            $response = $app->handle($this->request('GET', '/home'));
+            $this->assertSame(200, $response->status());
+            $this->assertStringContainsString('Ada desde la API externa', $response->content());
+            $this->assertSame(
+                'session=abc; HttpOnly; Path=/; SameSite=Lax',
+                $response->headers()['Set-Cookie'] ?? null,
+            );
+        } finally {
+            $this->deleteDirectory($baseDir);
+        }
+    }
+
+    public function testForwardSetCookieEnabledRelaysApiCookieOnSpaPatch(): void
+    {
+        $calls = [];
+        [$app, $baseDir] = $this->makeApiApp($this->cookieTransport($calls), forwardSetCookie: true);
+
+        try {
+            $response = $app->handle($this->request('GET', '/home', spa: true));
+            $this->assertSame(200, $response->status());
+            $this->assertSame(
+                'session=abc; HttpOnly; Path=/; SameSite=Lax',
+                $response->headers()['Set-Cookie'] ?? null,
+            );
+            $output = $this->captureStream($response);
+            $this->assertStringContainsString('Ada desde la API externa', $output);
+        } finally {
+            $this->deleteDirectory($baseDir);
+        }
+    }
+
+    public function testForwardSetCookieDisabledByDefaultDoesNotRelayApiCookie(): void
+    {
+        $calls = [];
+        // Default is opt-in off: makeApiApp() without forwardSetCookie.
+        [$app, $baseDir] = $this->makeApiApp($this->cookieTransport($calls));
+
+        try {
+            $full = $app->handle($this->request('GET', '/home'));
+            $this->assertSame(200, $full->status());
+            $this->assertStringContainsString('Ada desde la API externa', $full->content());
+            $this->assertNoSetCookieHeader($full);
+
+            $spa = $app->handle($this->request('GET', '/home', spa: true));
+            $this->assertSame(200, $spa->status());
+            $this->assertNoSetCookieHeader($spa);
+        } finally {
+            $this->deleteDirectory($baseDir);
+        }
+    }
+
+    public function testForwardSetCookieRelaysMultipleCookiesAsList(): void
+    {
+        $calls = [];
+        $transport = static function (array $requests) use (&$calls): array {
+            $calls = array_merge($calls, $requests);
+
+            return [[
+                'status' => 200,
+                'headers' => ['set-cookie' => ['a=1; Path=/', 'b=2; HttpOnly; Path=/']],
+                'body' => (string) json_encode(['name' => 'Ada desde la API externa']),
+                'error' => null,
+            ]];
+        };
+        [$app, $baseDir] = $this->makeApiApp($transport, forwardSetCookie: true);
+
+        try {
+            $response = $app->handle($this->request('GET', '/home'));
+            $this->assertSame(
+                ['a=1; Path=/', 'b=2; HttpOnly; Path=/'],
+                $response->headers()['Set-Cookie'] ?? null,
+            );
+        } finally {
+            $this->deleteDirectory($baseDir);
+        }
+    }
+
     // --- Fase 2 (v2): methods, catch-all, nested layouts, custom errors ---
 
     public function testPutAndDeleteResolveExistingRoute(): void
@@ -844,6 +950,65 @@ final class ApplicationTest extends TestCase
         $this->assertStringNotContainsString('Resolviendo bloque', $response->content());
     }
 
+    public function testDeferredProducersRunInOrderAndFanOutConcurrentlyInsideEachProducer(): void
+    {
+        $GLOBALS['stardato_defer_order'] = [];
+        $batches = [];
+        $transport = static function (array $requests) use (&$batches): array {
+            $batches[] = array_map(static fn(array $r): string => $r['url'], $requests);
+
+            return array_map(static function (array $r): array {
+                $path = (string) parse_url($r['url'], PHP_URL_PATH);
+                $headers = [];
+                if ($path === '/shell') {
+                    $headers['set-cookie'] = 'shell=1; Path=/';
+                }
+                if ($path === '/a1') {
+                    $headers['set-cookie'] = 'producer-a=1; Path=/';
+                }
+
+                return [
+                    'status' => 200,
+                    'headers' => $headers,
+                    'body' => (string) json_encode(['label' => strtoupper(ltrim($path, '/'))]),
+                    'error' => null,
+                ];
+            }, $requests);
+        };
+        [$app, $baseDir] = $this->makeStreamingApiApp($transport);
+
+        try {
+            $response = $app->handle($this->request('GET', '/stream', spa: true));
+            $this->assertSame(200, $response->status());
+            // Streaming frontier: headers go out with the shell, so only
+            // the shell-phase cookie is relayed; the producer cookie set
+            // mid-stream cannot be added afterwards.
+            $this->assertSame('shell=1; Path=/', $response->headers()['Set-Cookie'] ?? null);
+            $output = $this->captureStream($response);
+        } finally {
+            $this->deleteDirectory($baseDir);
+        }
+
+        // Producers ran sequentially in registration order...
+        $this->assertSame(['a', 'b'], $GLOBALS['stardato_defer_order']);
+        unset($GLOBALS['stardato_defer_order']);
+
+        // ...and each producer's concurrent() fan-out was a single
+        // transport round-trip (one batch carrying both requests).
+        $this->assertSame([
+            ['http://external.test/shell'],
+            ['http://external.test/a1', 'http://external.test/a2'],
+            ['http://external.test/b1', 'http://external.test/b2'],
+        ], $batches);
+
+        $this->assertStringContainsString('A:A1+A2', $output);
+        $this->assertStringContainsString('B:B1+B2', $output);
+        $this->assertTrue(
+            strpos($output, 'Shell API inmediato') < strpos($output, 'A:A1+A2')
+            && strpos($output, 'A:A1+A2') < strpos($output, 'B:B1+B2'),
+        );
+    }
+
     // --- Fase 5 (v2): CSRF/Origin, CSP nonce, debug overlay ---
 
     public function testMutationWithoutOriginIsRejectedAndNotExecuted(): void
@@ -1049,6 +1214,63 @@ PHP
     }
 
     /**
+     * Throwaway streaming app whose shell and `$defer` producers consume
+     * an injected ApiClient (plan-streaming-BFF): the shell GETs /shell,
+     * each producer fans out with a single concurrent() call.
+     *
+     * @return array{Application, string}
+     */
+    private function makeStreamingApiApp(callable $transport): array
+    {
+        $baseDir = sys_get_temp_dir() . DIRECTORY_SEPARATOR
+            . 'stardato-streaming-api-' . str_replace('.', '', uniqid('', true));
+
+        foreach (['config', 'pages', 'layouts', 'components'] as $dir) {
+            mkdir($baseDir . DIRECTORY_SEPARATOR . $dir, 0777, true);
+        }
+
+        $ds = DIRECTORY_SEPARATOR;
+        file_put_contents(
+            $baseDir . $ds . 'config' . $ds . 'app.php',
+            "<?php return ['debug' => false, 'paths' => ['pages' => 'pages', 'layouts' => 'layouts', 'components' => 'components'], 'api' => ['base_url' => 'http://external.test', 'retry_delay_ms' => 0, 'forward_set_cookie' => true]];"
+        );
+        file_put_contents(
+            $baseDir . $ds . 'pages' . $ds . 'stream.php',
+            <<<'PHP'
+<?php $setTitle('Stream API'); ?>
+<?php $api->get('/shell'); ?>
+<h1>Shell API inmediato</h1>
+<?= $defer('part-a', static function () use ($api, $e): string {
+    $GLOBALS['stardato_defer_order'][] = 'a';
+    $r = $api->concurrent([
+        'a1' => ['GET', '/a1'],
+        'a2' => ['GET', '/a2'],
+    ]);
+
+    return '<div id="part-a">A:' . $e($r['a1']->data()['label'] ?? '') . '+' . $e($r['a2']->data()['label'] ?? '') . '</div>';
+}, '<div id="part-a">cargando A</div>') ?>
+<?= $defer('part-b', static function () use ($api, $e): string {
+    $GLOBALS['stardato_defer_order'][] = 'b';
+    $r = $api->concurrent([
+        'b1' => ['GET', '/b1'],
+        'b2' => ['GET', '/b2'],
+    ]);
+
+    return '<div id="part-b">B:' . $e($r['b1']->data()['label'] ?? '') . '+' . $e($r['b2']->data()['label'] ?? '') . '</div>';
+}, '<div id="part-b">cargando B</div>') ?>
+PHP
+        );
+        file_put_contents(
+            $baseDir . $ds . 'layouts' . $ds . 'app.php',
+            '<!DOCTYPE html><html><head><title><?= $e($title) ?></title></head><body><main id="stardato-page"><?= $slot ?></main></body></html>'
+        );
+
+        $client = new ApiClient('http://external.test', options: ['retry_delay_ms' => 0], transport: $transport);
+
+        return [new Application($baseDir, $client), $baseDir];
+    }
+
+    /**
      * Throwaway app with nested `_layout.php` wrappers, an alternative
      * outer shell (`bare`) and a redirect-header page (Fase 2).
      *
@@ -1152,7 +1374,7 @@ PHP
      *
      * @return array{Application, string}
      */
-    private function makeApiApp(callable $transport): array
+    private function makeApiApp(callable $transport, bool $forwardSetCookie = false): array
     {
         $baseDir = sys_get_temp_dir() . DIRECTORY_SEPARATOR
             . 'stardato-api-' . str_replace('.', '', uniqid('', true));
@@ -1163,7 +1385,7 @@ PHP
 
         file_put_contents(
             $baseDir . DIRECTORY_SEPARATOR . 'config' . DIRECTORY_SEPARATOR . 'app.php',
-            "<?php return ['debug' => false, 'paths' => ['pages' => 'pages', 'layouts' => 'layouts', 'components' => 'components'], 'api' => ['base_url' => 'http://external.test', 'retry_delay_ms' => 0]];"
+            "<?php return ['debug' => false, 'paths' => ['pages' => 'pages', 'layouts' => 'layouts', 'components' => 'components'], 'api' => ['base_url' => 'http://external.test', 'retry_delay_ms' => 0, 'forward_set_cookie' => " . var_export($forwardSetCookie, true) . "]];"
         );
         file_put_contents(
             $baseDir . DIRECTORY_SEPARATOR . 'pages' . DIRECTORY_SEPARATOR . 'submit.php',

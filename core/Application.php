@@ -62,7 +62,7 @@ final class Application
             ]);
 
             if ($rendered['response'] instanceof Response) {
-                return $rendered['response'];
+                return $this->withForwardedSetCookies($rendered['response'], $api);
             }
 
             // Fase 2 nested layouts (`_layout.php` chain from the route):
@@ -83,10 +83,14 @@ final class Application
                     // fallbacks) immediately, then patch each region as
                     // its producer resolves. Producers run sequentially
                     // in registration order; a producer can still fan out
-                    // internally via $api->concurrent().
+                    // internally via $api->concurrent(). Frontier: in this
+                    // streaming mode response headers are sent before any
+                    // producer runs, so Set-Cookie relay (when opted in)
+                    // covers shell-phase API calls only -- cookies set by
+                    // deferred producers cannot be added mid-stream.
                     $title = $rendered['title'];
 
-                    return $datastar->sse(static function ($sse) use ($contentHtml, $deferred, $title, $renderer): void {
+                    return $this->withForwardedSetCookies($datastar->sse(static function ($sse) use ($contentHtml, $deferred, $title, $renderer): void {
                         $sse->patchElements(
                             '<main id="stardato-page">' . $contentHtml . '</main>',
                             ['selector' => '#stardato-page'],
@@ -97,15 +101,15 @@ final class Application
                                 ['selector' => '#' . $region['id']],
                             );
                         }
-                    }, 200, ['X-Stardato-Title' => rawurlencode($title)]);
+                    }, 200, ['X-Stardato-Title' => rawurlencode($title)]), $api);
                 }
 
-                return $datastar->patchElements(
+                return $this->withForwardedSetCookies($datastar->patchElements(
                     '<main id="stardato-page">' . $contentHtml . '</main>',
                     ['selector' => '#stardato-page'],
                     200,
                     ['X-Stardato-Title' => rawurlencode($rendered['title'])],
-                );
+                ), $api);
             }
 
             $contentHtml = $renderer->resolveDeferred($contentHtml, $rendered['deferred'] ?? []);
@@ -115,11 +119,11 @@ final class Application
             $layoutName = $rendered['layout'] ?? (string) ($this->config['layout'] ?? 'app');
             $fullHtml = $renderer->renderLayout($layoutName, $contentHtml, $rendered['title']);
 
-            return new Response(
+            return $this->withForwardedSetCookies(new Response(
                 content: $fullHtml,
                 status: 200,
                 headers: ['Content-Type' => 'text/html; charset=UTF-8', 'Vary' => 'X-Stardato-Navigation'],
-            );
+            ), $api);
         } catch (HttpException $e) {
             return $this->errorResponse($e->statusCode(), $e->getMessage(), $request, $renderer, $pagesDir, $api, $e->headers());
         } catch (\Throwable $e) {
@@ -277,14 +281,14 @@ final class Application
 
         if ($request->isSpaNavigation()) {
             // errorResponse() does not receive the handle() adapter.
-            return (new DatastarAdapter(trace: $debug))->patchElements(
+            return $this->withForwardedSetCookies((new DatastarAdapter(trace: $debug))->patchElements(
                 '<main id="stardato-page">' . $body . '</main>',
                 ['selector' => '#stardato-page'],
                 $status,
                 array_merge([
                     'X-Stardato-Title' => rawurlencode($title),
                 ], $headers),
-            );
+            ), $api);
         }
 
         try {
@@ -294,11 +298,70 @@ final class Application
                 . '</title></head><body>' . $body . '</body></html>';
         }
 
-        return new Response(
+        return $this->withForwardedSetCookies(new Response(
             content: $html,
             status: $status,
             headers: array_merge(['Content-Type' => 'text/html; charset=UTF-8', 'Vary' => 'X-Stardato-Navigation'], $headers),
-        );
+        ), $api);
+    }
+
+    /**
+     * BFF `Set-Cookie` relay (plan-streaming-BFF): opt-in via
+     * `api.forward_set_cookie => true`, disabled by default. Collected
+     * cookies are relayed verbatim (HttpOnly/Secure/SameSite preserved,
+     * never interpreted -- Stardato owns no sessions), except values
+     * carrying CR/LF/NUL, dropped as a header-injection guard.
+     *
+     * @return array<string, string|list<string>>
+     */
+    private function forwardSetCookieHeaders(ApiClient $api): array
+    {
+        if (($this->config['api']['forward_set_cookie'] ?? false) !== true) {
+            return [];
+        }
+
+        $cookies = [];
+        foreach ($api->collectedSetCookies() as $cookie) {
+            $cookie = trim($cookie);
+            if ($cookie !== '' && !preg_match('/[\r\n\0]/', $cookie)) {
+                $cookies[] = $cookie;
+            }
+        }
+
+        if ($cookies === []) {
+            return [];
+        }
+
+        return ['Set-Cookie' => count($cookies) === 1 ? $cookies[0] : $cookies];
+    }
+
+    /**
+     * Attaches relayed API cookies to a built response, appending to any
+     * `Set-Cookie` the page itself set instead of replacing it. Returns
+     * the response untouched when the relay is off or nothing was set.
+     */
+    private function withForwardedSetCookies(Response $response, ApiClient $api): Response
+    {
+        $forwarded = $this->forwardSetCookieHeaders($api);
+        if ($forwarded === []) {
+            return $response;
+        }
+
+        $cookies = is_array($forwarded['Set-Cookie']) ? $forwarded['Set-Cookie'] : [$forwarded['Set-Cookie']];
+        $headerName = 'Set-Cookie';
+
+        foreach ($response->headers() as $name => $value) {
+            if (strtolower((string) $name) === 'set-cookie') {
+                $headerName = (string) $name;
+                $existing = is_array($value) ? $value : [$value];
+                $cookies = array_merge($existing, $cookies);
+                break;
+            }
+        }
+
+        return $response->withHeaders([
+            $headerName => count($cookies) === 1 ? $cookies[0] : $cookies,
+        ]);
     }
 
     /**

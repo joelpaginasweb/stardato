@@ -286,6 +286,48 @@ final class ApiClientTest extends TestCase
         }
     }
 
+    public function testCollectedSetCookiesComeFromFinalResponsesOnly(): void
+    {
+        $calls = [];
+        $client = new ApiClient(
+            'http://api.test',
+            options: ['retries' => 1, 'retry_delay_ms' => 0],
+            transport: $this->fakeTransport([
+                // First attempt is superseded by the retry: its cookie
+                // must not leak into the collected list.
+                self::raw(503, ['message' => 'Unavailable'], ['set-cookie' => 'retry-attempt=1; Path=/']),
+                self::raw(200, ['ok' => true], ['set-cookie' => 'session=final; HttpOnly; Path=/']),
+            ], $calls),
+        );
+
+        $response = $client->get('/ping');
+
+        $this->assertTrue($response->ok());
+        $this->assertSame(['session=final; HttpOnly; Path=/'], $client->collectedSetCookies());
+        $this->assertSame(['session=final; HttpOnly; Path=/'], $response->setCookies());
+    }
+
+    public function testCollectedSetCookiesAccumulateAcrossCallsAndResetPerRequest(): void
+    {
+        $calls = [];
+        $client = new ApiClient('http://api.test', transport: $this->fakeTransport([
+            self::raw(200, ['ok' => true], ['set-cookie' => ['a=1; Path=/', 'b=2; Path=/']]),
+            self::raw(200, ['ok' => true], ['set-cookie' => 'c=3; Path=/']),
+        ], $calls));
+
+        $client->get('/one');
+        $client->get('/two');
+
+        $this->assertSame([
+            'a=1; Path=/',
+            'b=2; Path=/',
+            'c=3; Path=/',
+        ], $client->collectedSetCookies());
+
+        $scoped = $client->forRequest(new Request(method: 'GET', path: '/'));
+        $this->assertSame([], $scoped->collectedSetCookies());
+    }
+
     public function testValidationErrorsParseLaravelShape(): void
     {
         $response = new ApiResponse(422, ['content-type' => 'application/json'], (string) json_encode([

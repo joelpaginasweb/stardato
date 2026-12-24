@@ -10,16 +10,23 @@ namespace Stardato;
 // error message, so pages can degrade gracefully instead of 500-ing.
 final class ApiResponse
 {
+    /** @var array<string, string|list<string>> Lowercase header names. */
+    private readonly array $headers;
+
     /**
-     * @param array<string, string> $headers Lowercase header names.
+     * @param array<string, string|list<string>> $headers Header names in any
+     *        case; normalized to lowercase. `set-cookie` may be a list when
+     *        the backend sent several cookies.
      */
     public function __construct(
         private readonly int $status,
-        private readonly array $headers = [],
+        array $headers = [],
         private readonly string $body = '',
         private readonly ?string $error = null,
         private readonly ?float $elapsedMs = null,
-    ) {}
+    ) {
+        $this->headers = self::normalizeHeaders($headers);
+    }
 
     public function status(): int
     {
@@ -55,9 +62,86 @@ final class ApiResponse
         return $this->body;
     }
 
+    /**
+     * All response headers with lowercase names, body untouched. A header
+     * the transport saw several times (`set-cookie` above all) is kept as
+     * a list of values instead of being collapsed to the last one.
+     *
+     * @return array<string, string|list<string>>
+     */
+    public function headers(): array
+    {
+        return $this->headers;
+    }
+
     public function header(string $name, ?string $default = null): ?string
     {
-        return $this->headers[strtolower($name)] ?? $default;
+        $value = $this->headers[strtolower(trim($name))] ?? null;
+
+        if (is_array($value)) {
+            return $value[0] ?? $default;
+        }
+
+        return $value ?? $default;
+    }
+
+    /**
+     * Every `Set-Cookie` value from this response, verbatim (attributes
+     * such as HttpOnly/Secure/SameSite included; never comma-joined, so
+     * `Expires=Wed, ...` survives). Values containing CR/LF/NUL are
+     * dropped so a hostile backend cannot inject response headers when
+     * Application relays them (opt-in `api.forward_set_cookie`).
+     *
+     * @return list<string>
+     */
+    public function setCookies(): array
+    {
+        $raw = $this->headers['set-cookie'] ?? [];
+        $values = is_array($raw) ? $raw : [$raw];
+        $cookies = [];
+
+        foreach ($values as $value) {
+            $cookie = trim((string) $value);
+            if ($cookie !== '' && !preg_match('/[\r\n\0]/', $cookie)) {
+                $cookies[] = $cookie;
+            }
+        }
+
+        return $cookies;
+    }
+
+    /**
+     * @param array<string, string|list<string>> $headers
+     * @return array<string, string|list<string>>
+     */
+    private static function normalizeHeaders(array $headers): array
+    {
+        $normalized = [];
+
+        foreach ($headers as $name => $value) {
+            $key = strtolower(trim((string) $name));
+            if ($key === '') {
+                continue;
+            }
+
+            $values = [];
+            foreach (is_array($value) ? $value : [$value] as $single) {
+                $single = trim((string) $single);
+                if ($single !== '') {
+                    $values[] = $single;
+                }
+            }
+
+            if ($values === []) {
+                continue;
+            }
+
+            // Repeated headers keep every value, except `set-cookie` is the
+            // one that matters: collapse only a single occurrence to string.
+            $normalized[$key] = count($values) === 1 ? $values[0] : $values;
+        }
+
+        return $normalized;
     }
 
     /**

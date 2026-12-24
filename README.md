@@ -49,7 +49,7 @@ Modern SPA development often forces teams into heavy client-side stacks—Virtua
 
 ### Streaming SSR, prefetch & shared transitions (v2)
 
-- **Streaming SSR (Suspense-like):** `$defer('id', fn() => ..., $fallback)` renders a placeholder immediately; on SPA navigation the shell patches first and each region patches over SSE as its producer resolves (see `/streaming`). On full-document loads regions resolve inline. Producer failures degrade to a generic error region.
+- **Streaming SSR (Suspense-like):** `$defer('id', fn() => ..., $fallback)` renders a placeholder immediately; on SPA navigation the shell patches first and each region patches over SSE as its producer resolves (see `/streaming`). On full-document loads regions resolve inline. Producer failures degrade to a generic error region. Producers run **sequentially in registration order** (PHP has no event loop in `core/`); to parallelize independent calls, fan out *inside* each producer with `$api->concurrent([...])` — one transport round-trip per producer, without delaying the already-streamed shell.
 - **Prefetch:** `navigation.js` prefetches internal links on hover/focus (`data-prefetch` for eager links, `data-no-prefetch` to opt out) into a 30 s in-memory cache, and injects Speculation Rules (`moderate` eagerness) for Chromium.
 - **Shared-element transitions:** `$vtName('task-1')` emits a sanitized `view-transition-name` (see task list → detail in the demo), animated by the existing View Transitions wrapper.
 
@@ -64,7 +64,7 @@ Modern SPA development often forces teams into heavy client-side stacks—Virtua
 ### Security & observability (v2)
 
 - **CSRF/Origin guard:** mutating requests (`POST`/`PUT`/`PATCH`/`DELETE`) must carry a same-origin `Origin` (or `Referer` fallback), an allowlisted origin (`security.allowed_origins`), or `Sec-Fetch-Site: same-origin|same-site`; otherwise `403`. Disable only for machine-to-machine callers via `security.csrf => false`. (Sessionless by design: Stardato owns no sessions or auth.)
-- **Set-Cookie forwarding (opt-in):** `ApiClient` forwards browser context headers (`Authorization`, `Cookie`, `Accept-Language` by default) to the API in one direction. By default, `Set-Cookie` from the API is **not** relayed to the browser. Enable one-way relay with `api.forward_set_cookie => true` in `config/app.php` only when Stardato acts as a cookie-based auth proxy for an external backend; sanitize according to your needs. For most setups, prefer Bearer tokens or auth calls directly from the browser to the API.
+- **Set-Cookie forwarding (opt-in):** `ApiClient` forwards browser context headers (`Authorization`, `Cookie`, `Accept-Language` by default) to the API, and collects `Set-Cookie` values from the API's final responses (`ApiResponse::headers()` / `setCookies()`). By default they are **not** relayed to the browser. Enable the relay with `api.forward_set_cookie => true` in `config/app.php` only when Stardato acts as a cookie-based auth proxy for an external backend: cookies then reach the browser verbatim (separate headers, `HttpOnly`/`Secure`/`SameSite` preserved, never interpreted — Stardato owns no sessions) on full documents and SPA patches, including error responses. Values carrying CR/LF are dropped. For most setups, prefer Bearer tokens or auth calls directly from the browser to the API.
 - **CSP nonces:** set `security.csp_nonce` (fixed string, or `true` for a random per-request value). `Renderer`-emitted scripts/styles (`$jsonData`, `$importMap`, `$assetCss`) carry it automatically; layouts can apply `$cspNonce` to their own tags.
 - **Debug overlay:** with `debug => true`, unhandled `500`s render a clean overlay (exception class/message, throw point, bounded trace without argument values) instead of the generic page — only in debug mode.
 - **Traces:** `ApiClient` measures `elapsedMs()` per response and can `error_log` timings (`api.trace => true`); with `debug => true`, SSE patch events are logged as `[stardato-sse] ...`.
@@ -214,13 +214,13 @@ Pages act as a thin BFF over any external REST/JSON backend (Laravel, Symfony, A
 - Context headers (`Authorization`, `Cookie`, `Accept-Language`) are forwarded from the current request — allowlist configurable via `api.forward_headers`.
 - Idempotent `GET`s retry on transport errors/502/503/504 (configurable); mutations never retry. Network failures return `ApiResponse` with `status() === 0` instead of throwing.
 - External `422` payloads (Laravel/ASP.NET shapes) map to Datastar signals: `return $datastar->patchSignals($response->validationSignals());`
-- `Set-Cookie` from the API is **not** forwarded to the browser by default. Enable one-way relay with `api.forward_set_cookie => true` when Stardato proxies cookie auth from an external backend.
+- `Set-Cookie` from the API is **not** forwarded to the browser by default. Enable the relay with `api.forward_set_cookie => true` when Stardato proxies cookie auth from an external backend; `ApiResponse::headers()` always exposes what the API sent, and `ApiClient::collectedSetCookies()` gathers the final values per request.
 
 ---
-### Known limitations (tracked in `.agents/specs/plan-streaming-BFF.md`)
+### Known limitations & frontiers (see `.agents/archive-done/plan-streaming-BFF.md`)
 
-- **Streaming `$defer` runs producers sequentially** within a single shell. PHP has no Fibers/event-loop in `core()`; to keep independent API calls parallel, fan out inside each producer with `$api->concurrent([...])`.
-- **BFF `Set-Cookie` is one-way by default:** browser context headers go to the API; API `Set-Cookie` is not relayed back unless `api.forward_set_cookie => true` is set in `config/app.php`.
+- **Streaming `$defer` runs producers sequentially** within a single shell, in registration order. PHP has no Fibers/event-loop in `core()`; to keep independent API calls parallel, fan out inside each producer with `$api->concurrent([...])` (a single transport round-trip per producer).
+- **BFF `Set-Cookie` relay is opt-in (`api.forward_set_cookie`, default off)** and, in streaming SPA mode, covers shell-phase API calls only: response headers are sent with the shell before deferred producers run, so cookies set by producers mid-stream cannot be relayed (on full-document loads producers resolve inline first, so their cookies are relayed when the opt-in is on).
 
 ---
 

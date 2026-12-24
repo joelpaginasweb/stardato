@@ -17,10 +17,13 @@ use Closure;
 //
 //   fn(list<array{method:string,url:string,headers:array<string,string>,
 //                 body:?string,connect_timeout:float,timeout:float}>
-//   ): list<array{status:int,headers:array<string,string>,body:string,
-//                 error:?string}>
+//   ): list<array{status:int,headers:array<string,string|list<string>>,
+//                 body:string,error:?string}>
 //
 // The default transport runs on curl_multi; tests inject a fake transport.
+// Responses may carry several `set-cookie` values (list form); ApiClient
+// collects them per request (see collectedSetCookies()) so Application can
+// relay them to the browser when `api.forward_set_cookie` opts in.
 final class ApiClient
 {
     /** @var list<string> */
@@ -31,6 +34,9 @@ final class ApiClient
 
     /** @var array<string, string> */
     private array $contextHeaders = [];
+
+    /** @var list<string> Set-Cookie values from final responses of this client. */
+    private array $collectedSetCookies = [];
 
     /** @var Closure */
     private readonly Closure $transport;
@@ -70,13 +76,16 @@ final class ApiClient
 
     /**
      * Clone carrying the allowlisted inbound headers (Authorization,
-     * Cookie, Accept-Language by default) to forward to the API.
-     * There is intentionally no API -> browser cookie propagation (Fase 1).
+     * Cookie, Accept-Language by default) to forward to the API. The
+     * clone also starts with an empty collectedSetCookies() list, so
+     * cookies are scoped to a single browser request; Application
+     * decides whether to relay them back (api.forward_set_cookie).
      */
     public function forRequest(Request $request): self
     {
         $clone = clone $this;
         $clone->contextHeaders = [];
+        $clone->collectedSetCookies = [];
 
         foreach ($this->forwardHeaders() as $name) {
             $value = $request->header($name);
@@ -86,6 +95,20 @@ final class ApiClient
         }
 
         return $clone;
+    }
+
+    /**
+     * `Set-Cookie` values returned by the API to calls made through this
+     * client, in call order, from final responses only (a retry attempt
+     * superseded by a later one does not contribute). Application reads
+     * this on the request-scoped clone (see forRequest()) and relays the
+     * cookies to the browser only when `api.forward_set_cookie => true`.
+     *
+     * @return list<string>
+     */
+    public function collectedSetCookies(): array
+    {
+        return $this->collectedSetCookies;
     }
 
     public function get(string $path, array $options = []): ApiResponse
@@ -329,17 +352,27 @@ final class ApiClient
             $pending = $retry;
         }
 
-        return array_map(
+        $responses = array_map(
             static fn(?ApiResponse $response): ApiResponse => $response ?? new ApiResponse(0, [], '', 'No response.'),
             $results,
         );
+
+        // Collect cookies from final responses only: an attempt that was
+        // retried and superseded must not leak its Set-Cookie downstream.
+        foreach ($responses as $response) {
+            foreach ($response->setCookies() as $cookie) {
+                $this->collectedSetCookies[] = $cookie;
+            }
+        }
+
+        return $responses;
     }
 
     /**
      * Default transport: all requests through one curl_multi handle.
      *
      * @param list<array{method:string,url:string,headers:array<string,string>,body:?string,connect_timeout:float,timeout:float}> $requests
-     * @return list<array{status:int,headers:array<string,string>,body:string,error:?string}>
+     * @return list<array{status:int,headers:array<string,string|list<string>>,body:string,error:?string}>
      */
     private function curlTransport(array $requests): array
     {
@@ -370,7 +403,14 @@ final class ApiClient
                     $trimmed = trim($line);
                     if ($trimmed !== '' && str_contains($trimmed, ':')) {
                         [$name, $value] = explode(':', $trimmed, 2);
-                        $headersByIndex[$index][strtolower(trim($name))] = trim($value);
+                        $key = strtolower(trim($name));
+                        // Repeated headers must not overwrite each other;
+                        // `set-cookie` in particular arrives once per cookie.
+                        if ($key === 'set-cookie') {
+                            $headersByIndex[$index][$key][] = trim($value);
+                        } else {
+                            $headersByIndex[$index][$key] = trim($value);
+                        }
                     }
 
                     return $length;

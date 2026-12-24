@@ -31,7 +31,7 @@ final class DatastarAdapter
      * Builds an SSE Response using the official Datastar PHP SDK.
      *
      * @param callable(ServerSentEventGenerator): void $callback
-     * @param array<string, string> $headers Extra headers merged over the SSE defaults.
+     * @param array<string, string|list<string>> $headers Extra headers merged over the SSE defaults.
      */
     public function sse(callable $callback, int $status = 200, array $headers = []): Response
     {
@@ -50,7 +50,7 @@ final class DatastarAdapter
      * Convenience helper for patching a single HTML fragment via SSE.
      *
      * @param array<string, mixed> $options
-     * @param array<string, string> $headers
+     * @param array<string, string|list<string>> $headers
      */
     public function patchElements(string $html, array $options = [], int $status = 200, array $headers = []): Response
     {
