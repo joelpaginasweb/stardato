@@ -9,6 +9,9 @@
 
 > **Status:** `v0.2.0` (post-`plan-upgrade-v2`, verified). Minimal core, Datastar SSE integration, SPA morphing navigation, Web Component isolation, BFF `ApiClient`, nested layouts, Streaming SSR, prefetch, CSRF/CSP guards, debug overlay, and PHPUnit + Playwright suites are verified. Ready for contributor feedback and production pilot projects.
 
+⚠️ Development Status (Early Alpha — Not Production-Ready)
+Stardato is currently under active development and has not been released for production use. While the core architecture (v0.2.0) is functional and verified with automated tests, the repository is currently structured as an all-in-one monolithic demo rather than a standalone Composer package (type: library) + project skeleton. Adopting it in external projects currently requires manual copying rather than a clean composer create-project workflow.
+
 ---
 
 ## Why Stardato?

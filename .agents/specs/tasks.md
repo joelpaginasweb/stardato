@@ -1,4 +1,4 @@
-ks.md
+
 ### Tasks
 
 ### Roadmap & Status
@@ -15,6 +15,4 @@ ks.md
 - [x] **Streaming `$defer` frontier & BFF `Set-Cookie` relay** ([`plan-streaming-BFF.md`](../archive-done/plan-streaming-BFF.md)): document sequential `$defer` producers with internal `$api->concurrent()` fan-out, and opt-in `api.forward_set_cookie` relay of API `Set-Cookie` to the browser (default off) — 131 PHPUnit OK, 25 Playwright passed (2026-12-24)
 
 
-- [ ] **Future Multi-Backend Adapters:** Reuse the `navigation.js` + `#stardato-page` client contract for **Go**, **Rust**, or **ASP.NET Core**
-
-**Execution order:**  1) `plan-build-demoSPA.md` (reference Demo SPA, done and archived 2026-12-24) → 2) `plan-upgrade-v2.md` (Fases 1–5, done and archived 2026-12-24) → 3) `plan-streaming-BFF.md` (Streaming/BFF fixes, done and archived 2026-12-24) → 4) Future Multi-Backend Adapters. (`plan-close-clean.md` done and archived 2026-12-23; Browser E2E tests done, see above.)
+**Execution order:**  1) `plan-build-demoSPA.md` (reference Demo SPA, done and archived 2026-12-24) → 2) `plan-upgrade-v2.md` (Fases 1–5, done and archived 2026-12-24) → 3) `plan-streaming-BFF.md` (Streaming/BFF fixes, done and archived 2026-12-24) . (`plan-close-clean.md` done and archived 2026-12-23; Browser E2E tests done, see above.)
