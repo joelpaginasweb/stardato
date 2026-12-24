@@ -217,7 +217,7 @@ Pages act as a thin BFF over any external REST/JSON backend (Laravel, Symfony, A
 - `Set-Cookie` from the API is **not** forwarded to the browser by default. Enable one-way relay with `api.forward_set_cookie => true` when Stardato proxies cookie auth from an external backend.
 
 ---
-### Known limitations (tracked in `.agents/specs/plan.md`)
+### Known limitations (tracked in `.agents/specs/plan-streaming-BFF.md`)
 
 - **Streaming `$defer` runs producers sequentially** within a single shell. PHP has no Fibers/event-loop in `core()`; to keep independent API calls parallel, fan out inside each producer with `$api->concurrent([...])`.
 - **BFF `Set-Cookie` is one-way by default:** browser context headers go to the API; API `Set-Cookie` is not relayed back unless `api.forward_set_cookie => true` is set in `config/app.php`.
