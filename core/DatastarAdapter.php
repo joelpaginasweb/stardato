@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Stardato;
+namespace Omephy;
 
 use starfederation\datastar\Consts;
 use starfederation\datastar\ServerSentEventGenerator;
@@ -38,7 +38,7 @@ final class DatastarAdapter
         return new Response(
             content: '',
             status: $status,
-            headers: array_merge(ServerSentEventGenerator::headers(), ['Vary' => 'X-Stardato-Navigation'], $headers),
+            headers: array_merge(ServerSentEventGenerator::headers(), ['Vary' => 'X-Omephy-Navigation'], $headers),
             stream: static function () use ($callback): void {
                 $sse = new ServerSentEventGenerator();
                 $callback($sse);
@@ -55,7 +55,7 @@ final class DatastarAdapter
     public function patchElements(string $html, array $options = [], int $status = 200, array $headers = []): Response
     {
         if ($this->trace) {
-            error_log('[stardato-sse] patch-elements' . (isset($options['selector']) ? ' selector=' . $options['selector'] : ''));
+            error_log('[omephy-sse] patch-elements' . (isset($options['selector']) ? ' selector=' . $options['selector'] : ''));
         }
 
         return $this->sse(static function (ServerSentEventGenerator $sse) use ($html, $options): void {
@@ -71,7 +71,7 @@ final class DatastarAdapter
     public function patchSignals(array|string $signals, array $options = []): Response
     {
         if ($this->trace) {
-            error_log('[stardato-sse] patch-signals');
+            error_log('[omephy-sse] patch-signals');
         }
 
         return $this->sse(static function (ServerSentEventGenerator $sse) use ($signals, $options): void {

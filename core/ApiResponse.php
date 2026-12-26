@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Stardato;
+namespace Omephy;
 
 // Value object for an outbound API call made by ApiClient (Fase 1, v2).
 // HTTP error statuses (404, 422, ...) are regular responses, not

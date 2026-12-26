@@ -1,6 +1,6 @@
 (() => {
-    const PAGE_SELECTOR = '#stardato-page';
-    const LOADING_ATTRIBUTE = 'data-stardato-loading';
+    const PAGE_SELECTOR = '#omephy-page';
+    const LOADING_ATTRIBUTE = 'data-omephy-loading';
     let activeController = null;
     let navigationSequence = 0;
 
@@ -162,10 +162,10 @@
             promise: (async () => {
                 try {
                     const response = await fetch(href, {
-                        headers: { 'X-Stardato-Navigation': '1' },
+                        headers: { 'X-Omephy-Navigation': '1' },
                     });
-                    if (response.headers.get('X-Stardato-Redirect')) return null;
-                    const rawTitle = response.headers.get('X-Stardato-Title');
+                    if (response.headers.get('X-Omephy-Redirect')) return null;
+                    const rawTitle = response.headers.get('X-Omephy-Title');
                     return {
                         text: await response.text(),
                         title: rawTitle ? decodeURIComponent(rawTitle) : document.title,
@@ -306,14 +306,14 @@
                 const response = await fetch(url, {
                     method,
                     body,
-                    headers: { 'X-Stardato-Navigation': '1' },
+                    headers: { 'X-Omephy-Navigation': '1' },
                     signal: activeController.signal,
                 });
 
                 // Server-driven SPA redirect (Fase 2): a page answering a
                 // navigation/submit with this header sends the SPA there
                 // instead of patching this response.
-                const redirect = response.headers.get('X-Stardato-Redirect');
+                const redirect = response.headers.get('X-Omephy-Redirect');
                 if (redirect) {
                     const target = new URL(redirect, window.location.origin).href;
                     if (target !== targetUrl.href) {
@@ -322,7 +322,7 @@
                     }
                 }
 
-                const rawTitle = response.headers.get('X-Stardato-Title');
+                const rawTitle = response.headers.get('X-Omephy-Title');
                 title = rawTitle ? decodeURIComponent(rawTitle) : title;
 
                 if (response.body && typeof response.body.getReader === 'function') {

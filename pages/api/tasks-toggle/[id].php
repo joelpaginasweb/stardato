@@ -1,8 +1,8 @@
 <?php
 
-/** @var Stardato\DatastarAdapter $datastar */
-$store = new \Stardato\Demo\TaskStore();
-$signals = \Stardato\Demo\Signals::read($datastar);
+/** @var Omephy\DatastarAdapter $datastar */
+$store = new \Omephy\Demo\TaskStore();
+$signals = \Omephy\Demo\Signals::read($datastar);
 
 // The id travels in the URL (rendered per item by the list component):
 // sibling per-item data-signals scopes would clobber each other in Datastar.
@@ -16,7 +16,7 @@ if (!in_array($filter, ['all', 'pending', 'completed'], true)) {
 $store->toggle($id);
 
 if (!$request->isDatastar()) {
-    return new \Stardato\Response('', 303, [
+    return new \Omephy\Response('', 303, [
         'Location' => $url('/tasks?' . http_build_query(['q' => $q, 'status' => $filter])),
     ]);
 }

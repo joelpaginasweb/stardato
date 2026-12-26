@@ -1,6 +1,6 @@
 <?php
 $id = (int) ($params['id'] ?? 0);
-$store = new \Stardato\Demo\TaskStore();
+$store = new \Omephy\Demo\TaskStore();
 $task = $store->find($id);
 
 // Progressive enhancement: plain form POST -> validate, mutate, redirect.
@@ -15,9 +15,9 @@ if ($request->method() === 'POST' && !$request->isDatastar() && $task !== null) 
     try {
         $store->update($id, $fields);
 
-        return new \Stardato\Response('', 303, ['Location' => $url('/tasks/' . $id . '?saved=1')]);
+        return new \Omephy\Response('', 303, ['Location' => $url('/tasks/' . $id . '?saved=1')]);
     } catch (\InvalidArgumentException $ex) {
-        return new \Stardato\Response('', 303, [
+        return new \Omephy\Response('', 303, [
             'Location' => $url('/tasks/' . $id . '?' . http_build_query([
                 'error' => $ex->getMessage(),
                 'title' => $fields['title'],
@@ -30,10 +30,10 @@ if ($request->method() === 'POST' && !$request->isDatastar() && $task !== null) 
 }
 
 if ($task === null) {
-    throw new \Stardato\HttpException(404, 'Tarea no encontrada.');
+    throw new \Omephy\HttpException(404, 'Tarea no encontrada.');
 }
 
-$setTitle('Tarea #' . $id . ' — Stardato Workspace');
+$setTitle('Tarea #' . $id . ' — Omephy Workspace');
 
 $error = (string) $request->query('error', '');
 $saved = $request->query('saved') !== null;
@@ -44,7 +44,7 @@ if ($error !== '') {
         ...$task,
         'title' => (string) $request->query('title', $task['title']),
         'notes' => (string) $request->query('notes', $task['notes']),
-        'status' => in_array($request->query('status'), \Stardato\Demo\TaskStore::STATUSES, true)
+        'status' => in_array($request->query('status'), \Omephy\Demo\TaskStore::STATUSES, true)
             ? (string) $request->query('status')
             : $task['status'],
         'priority' => max(1, min(5, (int) ($request->query('priority', $task['priority'])))),

@@ -2,14 +2,14 @@
 
 **Status:** verified
 
-**Objetivo:** Resolver los puntos pendientes de prioridad P3 y hallazgos menores de `.agents/specs/plan-opencode-stardato.md`, dejando el `core/` endurecido, el repositorio limpio y listo para construir la Demo SPA.
+**Objetivo:** Resolver los puntos pendientes de prioridad P3 y hallazgos menores de `.agents/specs/plan-opencode-omephy.md`, dejando el `core/` endurecido, el repositorio limpio y listo para construir la Demo SPA.
 
 ---
 
 ## 1. Endurecimiento de `core/` y configuración
 
-1. **Header `Vary: X-Stardato-Navigation` (`core/Application.php`):**
-   - Incluir `Vary: X-Stardato-Navigation` tanto en respuestas de documento completo (`layouts/app.php`) como en respuestas SPA (`DatastarAdapter`) y respuestas de error, evitando que la caché del navegador mezcle HTML completo con streams SSE de la misma URL.
+1. **Header `Vary: X-Omephy-Navigation` (`core/Application.php`):**
+   - Incluir `Vary: X-Omephy-Navigation` tanto en respuestas de documento completo (`layouts/app.php`) como en respuestas SPA (`DatastarAdapter`) y respuestas de error, evitando que la caché del navegador mezcle HTML completo con streams SSE de la misma URL.
 2. **Prefijo estricto en `realpath` (`core/Router.php` y `core/Renderer.php`):**
    - Verificar `str_starts_with($realFile, $this->pagesDir . DIRECTORY_SEPARATOR)` (y equivalente en `Renderer::resolveSafe`) para evitar falsos positivos con directorios hermanos que compartan prefijo.
 3. **Fallback seguro en `Application::errorResponse()` (`core/Application.php`):**
@@ -28,7 +28,7 @@
 2. **`LICENSE`:**
    - Añadir licencia **MIT** en la raíz (según lo definido en `.agents/rfcs/rfc-001.md`).
 3. **`README.md`:**
-   - Explicar qué es Stardato (UI/SPA Hypermedia framework, no full-stack).
+   - Explicar qué es Omephy (UI/SPA Hypermedia framework, no full-stack).
    - Requisitos (`PHP 8.3+`, `Composer`).
    - Cómo ejecutar el proyecto en **WAMP/Apache** y con el servidor integrado de PHP (`php -S localhost:8000 -t public`).
    - Cómo ejecutar la suite de pruebas (`vendor\bin\phpunit`).
@@ -48,7 +48,7 @@
 ## 4. Verificación
 
 - Ejecutar `php -l` en todos los archivos PHP de `core/`, `pages/`, `layouts/`, `components/` y `tests/`.
-- Añadir tests en `tests/Feature/ApplicationTest.php` verificando `Vary: X-Stardato-Navigation` y el fallback de error cuando falla el layout.
+- Añadir tests en `tests/Feature/ApplicationTest.php` verificando `Vary: X-Omephy-Navigation` y el fallback de error cuando falla el layout.
 - Ejecutar `vendor\bin\phpunit` y confirmar el 100 % de las pruebas en verde.
 
 ---
@@ -62,4 +62,4 @@
 - **§2 Higiene** — `.gitignore` ya ignoraba `vendor/` y `.phpunit.result.cache` (se añadieron `.env`, `.idea/`, `.vscode/`); `LICENSE` MIT y `README.md` (no full-stack, requisitos, WAMP/`php -S`, `vendor\bin\phpunit`) ya existían conformes; los temporales listados no existen en el repo.
 - **§3 `rfc-003.md`** — Ejemplos alineados a closures `$e/$component/$url/$setTitle`, `$props` en componentes y assets en `public/assets/` (fuera `resources/`).
 - **§4 Verificación ejecutada** — `php -l` recursivo sobre `core/`, `pages/`, `layouts/`, `components/` y `tests/`: **19 archivos, 0 fallos**. `vendor\bin\phpunit`: **OK (38 tests, 124 assertions)**, 100 % en verde.
-- **Desviación anotada (SDD)** — El resumen de `.agents/specs/tasks.md` mencionaba «Composer library packaging», ausente del cuerpo de este plan: la identidad librería-vs-demo (`type: project` vs `library`) sigue como decisión abierta B9 en `.agents/specs/plan-opencode-stardato.md` y se retiró de la descripción de esta task al cerrarla.
+- **Desviación anotada (SDD)** — El resumen de `.agents/specs/tasks.md` mencionaba «Composer library packaging», ausente del cuerpo de este plan: la identidad librería-vs-demo (`type: project` vs `library`) sigue como decisión abierta B9 en `.agents/specs/plan-opencode-omephy.md` y se retiró de la descripción de esta task al cerrarla.

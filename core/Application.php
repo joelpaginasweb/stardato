@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Stardato;
+namespace Omephy;
 
 final class Application
 {
@@ -66,7 +66,7 @@ final class Application
             }
 
             // Fase 2 nested layouts (`_layout.php` chain from the route):
-            // applied inside #stardato-page in both modes, so the outer
+            // applied inside #omephy-page in both modes, so the outer
             // shell survives SPA navigation while wrappers swap with it.
             $contentHtml = $renderer->renderNestedLayouts(
                 $route['layouts'] ?? [],
@@ -92,8 +92,8 @@ final class Application
 
                     return $this->withForwardedSetCookies($datastar->sse(static function ($sse) use ($contentHtml, $deferred, $title, $renderer): void {
                         $sse->patchElements(
-                            '<main id="stardato-page">' . $contentHtml . '</main>',
-                            ['selector' => '#stardato-page'],
+                            '<main id="omephy-page">' . $contentHtml . '</main>',
+                            ['selector' => '#omephy-page'],
                         );
                         foreach ($deferred as $region) {
                             $sse->patchElements(
@@ -101,14 +101,14 @@ final class Application
                                 ['selector' => '#' . $region['id']],
                             );
                         }
-                    }, 200, ['X-Stardato-Title' => rawurlencode($title)]), $api);
+                    }, 200, ['X-Omephy-Title' => rawurlencode($title)]), $api);
                 }
 
                 return $this->withForwardedSetCookies($datastar->patchElements(
-                    '<main id="stardato-page">' . $contentHtml . '</main>',
-                    ['selector' => '#stardato-page'],
+                    '<main id="omephy-page">' . $contentHtml . '</main>',
+                    ['selector' => '#omephy-page'],
                     200,
-                    ['X-Stardato-Title' => rawurlencode($rendered['title'])],
+                    ['X-Omephy-Title' => rawurlencode($rendered['title'])],
                 ), $api);
             }
 
@@ -122,7 +122,7 @@ final class Application
             return $this->withForwardedSetCookies(new Response(
                 content: $fullHtml,
                 status: 200,
-                headers: ['Content-Type' => 'text/html; charset=UTF-8', 'Vary' => 'X-Stardato-Navigation'],
+                headers: ['Content-Type' => 'text/html; charset=UTF-8', 'Vary' => 'X-Omephy-Navigation'],
             ), $api);
         } catch (HttpException $e) {
             return $this->errorResponse($e->statusCode(), $e->getMessage(), $request, $renderer, $pagesDir, $api, $e->headers());
@@ -135,7 +135,7 @@ final class Application
 
     /**
      * Fase 5 CSRF guard for mutating requests, based on Fetch Metadata /
-     * Origin (sessionless by design: Stardato owns no sessions). A
+     * Origin (sessionless by design: Omephy owns no sessions). A
      * mutation passes with a same-origin Origin (or Referer fallback),
      * an allowlisted origin, or Sec-Fetch-Site same-origin/same-site.
      * Disable via `security.csrf => false` for machine-to-machine callers.
@@ -237,10 +237,10 @@ final class Application
     private function errorResponse(int $status, string $message, Request $request, Renderer $renderer, string $pagesDir, ApiClient $api, array $headers = [], ?\Throwable $throwable = null): Response
     {
         $safeMsg = $renderer->escape($message ?: "Error $status");
-        $body = "<section class=\"stardato-error\"><h1>$status</h1><p>$safeMsg</p><a href=\""
+        $body = "<section class=\"omephy-error\"><h1>$status</h1><p>$safeMsg</p><a href=\""
             . $renderer->escape($renderer->url('/'))
             . "\">Volver al inicio</a></section>";
-        $title = "Error $status — Stardato";
+        $title = "Error $status — Omephy";
         $debug = (bool) ($this->config['debug'] ?? false);
 
         // Fase 5 debug overlay: only in debug mode, takes precedence over
@@ -271,7 +271,7 @@ final class Application
 
                     if ($customBody !== '') {
                         $body = $customBody;
-                        $title = $rendered['title'] !== 'Stardato App' ? $rendered['title'] : $title;
+                        $title = $rendered['title'] !== 'Omephy App' ? $rendered['title'] : $title;
                     }
                 } catch (\Throwable) {
                     // Fall back to the default error body.
@@ -282,11 +282,11 @@ final class Application
         if ($request->isSpaNavigation()) {
             // errorResponse() does not receive the handle() adapter.
             return $this->withForwardedSetCookies((new DatastarAdapter(trace: $debug))->patchElements(
-                '<main id="stardato-page">' . $body . '</main>',
-                ['selector' => '#stardato-page'],
+                '<main id="omephy-page">' . $body . '</main>',
+                ['selector' => '#omephy-page'],
                 $status,
                 array_merge([
-                    'X-Stardato-Title' => rawurlencode($title),
+                    'X-Omephy-Title' => rawurlencode($title),
                 ], $headers),
             ), $api);
         }
@@ -301,7 +301,7 @@ final class Application
         return $this->withForwardedSetCookies(new Response(
             content: $html,
             status: $status,
-            headers: array_merge(['Content-Type' => 'text/html; charset=UTF-8', 'Vary' => 'X-Stardato-Navigation'], $headers),
+            headers: array_merge(['Content-Type' => 'text/html; charset=UTF-8', 'Vary' => 'X-Omephy-Navigation'], $headers),
         ), $api);
     }
 
@@ -309,7 +309,7 @@ final class Application
      * BFF `Set-Cookie` relay (plan-streaming-BFF): opt-in via
      * `api.forward_set_cookie => true`, disabled by default. Collected
      * cookies are relayed verbatim (HttpOnly/Secure/SameSite preserved,
-     * never interpreted -- Stardato owns no sessions), except values
+     * never interpreted -- Omephy owns no sessions), except values
      * carrying CR/LF/NUL, dropped as a header-injection guard.
      *
      * @return array<string, string|list<string>>
@@ -379,7 +379,7 @@ final class Application
                 . $renderer->escape($where) . '</li>';
         }
 
-        return '<section class="stardato-error-overlay" role="alert">'
+        return '<section class="omephy-error-overlay" role="alert">'
             . '<h1>500 — Error del servidor (debug)</h1>'
             . '<p><strong>' . $renderer->escape($throwable::class) . '</strong>: '
             . $renderer->escape($throwable->getMessage()) . '</p>'

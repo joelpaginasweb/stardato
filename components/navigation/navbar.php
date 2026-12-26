@@ -1,5 +1,5 @@
 <nav class="navbar">
-    <a class="brand" href="<?= $e($url('/')) ?>">⚡ Stardato</a>
+    <a class="brand" href="<?= $e($url('/')) ?>">⚡ Omephy</a>
     <div class="nav-links">
         <a href="<?= $e($url('/')) ?>">Inicio</a>
         <a href="<?= $e($url('/tasks')) ?>">Tareas</a>

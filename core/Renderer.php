@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Stardato;
+namespace Omephy;
 
 use Closure;
 
@@ -29,7 +29,7 @@ final class Renderer
      */
     public function renderPage(string $file, array $context = []): array
     {
-        $title = 'Stardato App';
+        $title = 'Omephy App';
         $layout = null;
         $deferred = [];
         $page = (function (string $__file, array $__ctx) use (&$title, &$layout, &$deferred): mixed {
@@ -67,10 +67,10 @@ final class Renderer
 
                 $placeholder = $fallback !== ''
                     ? $fallback
-                    : '<div id="' . $id . '" data-stardato-deferred>Cargando…</div>';
+                    : '<div id="' . $id . '" data-omephy-deferred>Cargando…</div>';
 
                 if (!str_contains($placeholder, 'id="' . $id . '"')) {
-                    $placeholder = '<div id="' . $id . '" data-stardato-deferred>' . $placeholder . '</div>';
+                    $placeholder = '<div id="' . $id . '" data-omephy-deferred>' . $placeholder . '</div>';
                 }
 
                 $deferred[] = ['id' => $id, 'html' => $placeholder, 'producer' => $producer];
@@ -148,7 +148,7 @@ final class Renderer
 
     private function deferredErrorHtml(string $id): string
     {
-        return '<div id="' . $id . '" data-stardato-deferred-error>'
+        return '<div id="' . $id . '" data-omephy-deferred-error>'
             . '<p class="form-error" role="alert">Error al cargar el contenido.</p></div>';
     }
 
@@ -353,8 +353,8 @@ final class Renderer
      * PHP <-> Web Components hydration data (Fase 4): a
      * `<script type="application/json">` block whose contents are
      * hex-encoded so payloads cannot break out of the script element.
-     * The element reads it via `StardatoProps.read(this)` (see
-     * public/assets/stardato-props.js) using `data-props="<id>"`.
+     * The element reads it via `OmephyProps.read(this)` (see
+     * public/assets/omephy-props.js) using `data-props="<id>"`.
      */
     public function jsonData(string $id, mixed $data): string
     {

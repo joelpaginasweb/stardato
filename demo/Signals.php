@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Stardato\Demo;
+namespace Omephy\Demo;
 
-use Stardato\DatastarAdapter;
+use Omephy\DatastarAdapter;
 
 // Demo helper: reads Datastar signals for the API demo endpoints.
 // The official SDK reads php://input for non-GET requests (empty under the

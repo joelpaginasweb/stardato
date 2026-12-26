@@ -1,4 +1,4 @@
-class StardatoPad extends HTMLElement {
+class OmephyPad extends HTMLElement {
     static get observedAttributes() {
         return ['label'];
     }
@@ -36,7 +36,7 @@ class StardatoPad extends HTMLElement {
     connectedCallback() {
         // Fase 4 bridge: optional hydration JSON (<script type="application/json">)
         // referenced via data-props; label/note seed the initial state.
-        const hydrated = window.StardatoProps?.read(this);
+        const hydrated = window.OmephyProps?.read(this);
         if (hydrated) {
             if (typeof hydrated.note === 'string') {
                 this._note = hydrated.note;
@@ -132,6 +132,6 @@ class StardatoPad extends HTMLElement {
     }
 }
 
-if (!customElements.get('stardato-pad')) {
-    customElements.define('stardato-pad', StardatoPad);
+if (!customElements.get('omephy-pad')) {
+    customElements.define('omephy-pad', OmephyPad);
 }

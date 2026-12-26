@@ -1,4 +1,4 @@
-// <stardato-priority-slider>: 60 FPS island, props down / events up.
+// <omephy-priority-slider>: 60 FPS island, props down / events up.
 // The server renders a real <input type="range"> inside the element, so the
 // control still submits natively with JavaScript disabled (progressive
 // enhancement). With JS it only enhances that input: it mirrors the value in
@@ -7,7 +7,7 @@
 // protects it from Datastar morphing resetting its internal state.
 const PRIORITY_LABELS = { 1: 'Baja', 2: 'Baja', 3: 'Normal', 4: 'Alta', 5: 'Alta' };
 
-class StardatoPrioritySlider extends HTMLElement {
+class OmephyPrioritySlider extends HTMLElement {
     static get observedAttributes() {
         return ['value', 'label'];
     }
@@ -64,6 +64,6 @@ class StardatoPrioritySlider extends HTMLElement {
     }
 }
 
-if (!customElements.get('stardato-priority-slider')) {
-    customElements.define('stardato-priority-slider', StardatoPrioritySlider);
+if (!customElements.get('omephy-priority-slider')) {
+    customElements.define('omephy-priority-slider', OmephyPrioritySlider);
 }

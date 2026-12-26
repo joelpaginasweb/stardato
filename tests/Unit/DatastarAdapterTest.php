@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Stardato\Tests\Unit;
+namespace Omephy\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
-use Stardato\DatastarAdapter;
-use Stardato\Response;
+use Omephy\DatastarAdapter;
+use Omephy\Response;
 
 final class DatastarAdapterTest extends TestCase
 {
@@ -18,8 +18,8 @@ final class DatastarAdapterTest extends TestCase
             $this->captureStream($adapter->patchElements('<div id="x">hola</div>', ['selector' => '#x']));
         });
 
-        $this->assertStringContainsString('[stardato-sse] patch-signals', $log);
-        $this->assertStringContainsString('[stardato-sse] patch-elements selector=#x', $log);
+        $this->assertStringContainsString('[omephy-sse] patch-signals', $log);
+        $this->assertStringContainsString('[omephy-sse] patch-elements selector=#x', $log);
     }
 
     public function testNoTraceIsLoggedWhenDisabled(): void
@@ -29,7 +29,7 @@ final class DatastarAdapterTest extends TestCase
             $this->captureStream($adapter->patchSignals(['x' => 1]));
         });
 
-        $this->assertStringNotContainsString('[stardato-sse]', $log);
+        $this->assertStringNotContainsString('[omephy-sse]', $log);
     }
 
     /**
@@ -38,7 +38,7 @@ final class DatastarAdapterTest extends TestCase
     private function withErrorLog(callable $fn): string
     {
         $logFile = sys_get_temp_dir() . DIRECTORY_SEPARATOR
-            . 'stardato-sse-trace-' . str_replace('.', '', uniqid('', true)) . '.log';
+            . 'omephy-sse-trace-' . str_replace('.', '', uniqid('', true)) . '.log';
         $previousLog = ini_set('error_log', $logFile);
         $previousErrors = ini_set('log_errors', '1');
 

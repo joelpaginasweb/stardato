@@ -1,12 +1,12 @@
-# AGENTS.md — Stardato Framework Guidelines
+# AGENTS.md — Omephy Framework Guidelines
 
-> **Stardato** is a Hypermedia-first UI framework for building next-generation Single Page Applications (SPAs) with **PHP 8.3+**, **Datastar**, **native browser APIs**, and **native Web Components**.
+> **Omephy** is a Hypermedia-first UI framework for building next-generation Single Page Applications (SPAs) with **PHP 8.3+**, **Datastar**, **native browser APIs**, and **native Web Components**.
 
 ---
 
 ## 1. Project Vision & Core Paradigm
 
-Stardato aims to deliver the practical developer experience and SPA fluidity of **React + Next.js** (file-based routes, persistent layouts, reusable components, instant navigation, reactive state, and escapes for rich interactive controls) under the **Hypermedia paradigm**—where the server generates HTML and the client updates only what changed.
+Omephy aims to deliver the practical developer experience and SPA fluidity of **React + Next.js** (file-based routes, persistent layouts, reusable components, instant navigation, reactive state, and escapes for rich interactive controls) under the **Hypermedia paradigm**—where the server generates HTML and the client updates only what changed.
 
 **Golden Rule:** Datastar is the **only** mandatory browser library. Everything else relies on native web standards or minimal server-side PHP under our control.
 
@@ -26,10 +26,10 @@ Stardato aims to deliver the practical developer experience and SPA fluidity of 
 
 ## 3. Strict Boundaries (Do Not Violate)
 
-### What Stardato IS
+### What Omephy IS
 - A **frontend / UI-only Hypermedia SPA framework** where PHP acts strictly as the server-side UI rendering engine.
 
-### What Stardato IS NOT (Out of Scope)
+### What Omephy IS NOT (Out of Scope)
 Agents **must not** add or design:
 - Databases, ORMs, or query builders.
 - Models, business-logic controllers, or service providers.
@@ -39,7 +39,7 @@ Agents **must not** add or design:
 - Any competing frontend library (**no HTMX, Alpine.js, Livewire, React, or Vue**).
 - A hand-rolled SSE protocol implementation (always use the official `starfederation/datastar-php` SDK).
 
-Business data and persistence live outside Stardato (consumed via external APIs or external PHP libraries, just as React consumes an API).
+Business data and persistence live outside Omephy (consumed via external APIs or external PHP libraries, just as React consumes an API).
 
 ---
 
@@ -47,7 +47,7 @@ Business data and persistence live outside Stardato (consumed via external APIs 
 
 1. **Three Server Response Modes:**
    - **Full Document:** Direct URL load, refresh, or JS disabled → full HTML wrapped in `layouts/app.php`.
-   - **SPA Navigation (`X-Stardato-Navigation: 1`):** Updates `#stardato-page` and `document.title` while preserving the `#stardato-app` persistent shell.
+   - **SPA Navigation (`X-Omephy-Navigation: 1`):** Updates `#omephy-page` and `document.title` while preserving the `#omephy-app` persistent shell.
    - **Datastar Interaction:** Returns SSE (`datastar-patch-elements` / `datastar-patch-signals`) via `DatastarAdapter`.
 2. **Progressive Enhancement:** All routes use real URLs and must remain functional with JavaScript disabled.
 3. **Pure PHP Components:** Plain PHP files rendered in isolated scopes (no raw `extract()`, no Blade-like compilers), with explicit HTML escaping (`htmlspecialchars` UTF-8).
@@ -59,15 +59,15 @@ Business data and persistence live outside Stardato (consumed via external APIs 
 
 - `core/` — Minimal PHP UI core (`Application`, `Router`, `Request`, `Response`, `Renderer`, `DatastarAdapter`, `HttpException`). Keep this core small.
 - `pages/` — File-based UI routes (`index.php`, `products/[id].php`, etc.).
-- `layouts/` — Persistent HTML layout shells (`app.php` with `#stardato-app` and `#stardato-page`).
+- `layouts/` — Persistent HTML layout shells (`app.php` with `#omephy-app` and `#omephy-page`).
 - `components/` — Reusable PHP UI components.
 - `public/` — Web root (`index.php`, `.htaccess`, `assets/`).
 - `config/` — Minimal UI configuration (`app.php`).
 - `.agents/` — Agent knowledge base. **Every agent must read and review `.agents/` before making any structural change** (see rule 4 in §6):
   - `.agents/rfcs/` — RFCs (`rfc-001.md`, `rfc-002.md`, `rfc-003.md`): vision, technical contracts, and MVP specification.
-  - `.agents/specs/` — Pending work plans (to-do): `plan-opencode-stardato.md` (pending gaps & decisions from the v1 review) and `plan-build-demoSPA.md` (reference Demo SPA).
+  - `.agents/specs/` — Pending work plans (to-do): `plan-opencode-omephy.md` (pending gaps & decisions from the v1 review) and `plan-build-demoSPA.md` (reference Demo SPA).
   - `.agents/specs/tasks.md` — Task list and framework build roadmap: done/pending status and the order in which the `specs/` plans should be executed.
-  - `.agents/archive-done/` — Archived/completed documents (done): superseded material kept for history (e.g. `AGENTS-idea-inicial-stardato-hypermedia.md`), not pending work.
+  - `.agents/archive-done/` — Archived/completed documents (done): superseded material kept for history (e.g. `AGENTS-idea-inicial-omephy-hypermedia.md`), not pending work.
 
 ---
 

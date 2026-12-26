@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Stardato;
+namespace Omephy;
 
 final class Request
 {
@@ -111,7 +111,7 @@ final class Request
 
     public function isSpaNavigation(): bool
     {
-        return $this->header('x-stardato-navigation') === '1';
+        return $this->header('x-omephy-navigation') === '1';
     }
 
     public function isDatastar(): bool

@@ -31,7 +31,7 @@ body {
     line-height: 1.5;
 }
 
-#stardato-app {
+#omephy-app {
     min-height: 100vh;
     display: flex;
     flex-direction: row;
@@ -92,7 +92,7 @@ body {
 }
 
 @media (max-width: 760px) {
-    #stardato-app { flex-direction: column; }
+    #omephy-app { flex-direction: column; }
 
     .site-sidebar {
         width: auto;
@@ -107,7 +107,7 @@ body {
     .nav-badge { margin-top: 0; }
 }
 
-#stardato-page {
+#omephy-page {
     flex: 1;
     width: 100%;
     max-width: 960px;
@@ -253,7 +253,7 @@ body {
     padding: 0.6rem 0.85rem;
 }
 
-stardato-priority-slider {
+omephy-priority-slider {
     display: block;
     border: 1px dashed var(--primary);
     border-radius: 8px;
@@ -262,9 +262,9 @@ stardato-priority-slider {
     background: var(--bg);
 }
 
-stardato-priority-slider .slider-label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.4rem; }
-stardato-priority-slider output { color: var(--primary); }
-stardato-priority-slider input[type="range"] { width: 100%; accent-color: var(--primary); }
+omephy-priority-slider .slider-label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.4rem; }
+omephy-priority-slider output { color: var(--primary); }
+omephy-priority-slider input[type="range"] { width: 100%; accent-color: var(--primary); }
 
 .task-list { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 0.75rem; }
 
@@ -288,13 +288,13 @@ stardato-priority-slider input[type="range"] { width: 100%; accent-color: var(--
 
 /* --- Fase 2: global loading state + docs nested layout demo --- */
 
-[data-stardato-loading="true"] body { cursor: progress; }
+[data-omephy-loading="true"] body { cursor: progress; }
 
 /* Fase 3: shared-element transitions (list item -> detail via task-<id>) */
 ::view-transition-group(*) { animation-duration: 0.3s; }
 
 /* Fase 5: debug error overlay (only rendered with debug => true) */
-.stardato-error-overlay {
+.omephy-error-overlay {
     background: #451a1a;
     color: #fee2e2;
     border: 1px solid var(--error-border);
@@ -305,7 +305,7 @@ stardato-priority-slider input[type="range"] { width: 100%; accent-color: var(--
     overflow-x: auto;
 }
 
-.stardato-error-overlay h1 { font-size: 1rem; margin-top: 0; }
+.omephy-error-overlay h1 { font-size: 1rem; margin-top: 0; }
 
 .docs-layout {
     display: grid;

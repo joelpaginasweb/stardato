@@ -1,10 +1,10 @@
 <?php
-$setTitle('Ajustes — Stardato Workspace');
+$setTitle('Ajustes — Omephy Workspace');
 ?>
 
 <section class="page-hero">
     <h1>Ajustes y preferencias</h1>
-    <p>Esta vista demuestra la persistencia del shell <code>#stardato-app</code>: navega fuera y vuelve con Atrás/Adelante; la barra lateral y su hora de carga no se reinician.</p>
+    <p>Esta vista demuestra la persistencia del shell <code>#omephy-app</code>: navega fuera y vuelve con Atrás/Adelante; la barra lateral y su hora de carga no se reinician.</p>
 </section>
 
 <div class="grid">

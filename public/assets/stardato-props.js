@@ -5,7 +5,7 @@
 //   <my-widget data-props="my-data"></my-widget>
 //
 // The custom element reads it once in connectedCallback:
-//   const props = window.StardatoProps?.read(this) ?? {};
+//   const props = window.OmephyProps?.read(this) ?? {};
 //
 // Reactivity contract (*props down, events up*):
 // - Initial state comes from that JSON block (and/or attributes).
@@ -13,7 +13,7 @@
 //   declaratively (`data-on:my-event="$signal = evt.detail.value"`).
 // - To push signal state back down, bind the attribute with Datastar
 //   (`data-attr:my-attr="$signal"`); `attributeChangedCallback` receives it.
-window.StardatoProps = {
+window.OmephyProps = {
     read(element) {
         const id = element?.dataset?.props;
         if (!id) return null;

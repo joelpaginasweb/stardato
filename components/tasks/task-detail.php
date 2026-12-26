@@ -9,7 +9,7 @@ $completed = $task['status'] === 'completed';
     <div class="card-header">
         <h2><?= $e($task['title']) ?></h2>
         <span class="badge badge-status-<?= $e($task['status']) ?>"><?= $completed ? 'Completada' : 'Pendiente' ?></span>
-        <span class="badge badge-priority">Prioridad <?= $e(\Stardato\Demo\TaskStore::priorityLabel((int) $task['priority'])) ?> (<?= (int) $task['priority'] ?>)</span>
+        <span class="badge badge-priority">Prioridad <?= $e(\Omephy\Demo\TaskStore::priorityLabel((int) $task['priority'])) ?> (<?= (int) $task['priority'] ?>)</span>
     </div>
 
     <p class="task-meta">

@@ -1,6 +1,6 @@
 <?php
 $id = $params['id'] ?? '0';
-$setTitle("Producto #$id — Stardato SPA");
+$setTitle("Producto #$id — Omephy SPA");
 ?>
 
 <?= $component('ui/card', ['title' => "Detalle del Producto #$id"], function () use ($id, $url, $e) { ?>

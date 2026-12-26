@@ -1,8 +1,8 @@
 <?php
 
-/** @var Stardato\DatastarAdapter $datastar */
-$store = new \Stardato\Demo\TaskStore();
-$signals = \Stardato\Demo\Signals::read($datastar);
+/** @var Omephy\DatastarAdapter $datastar */
+$store = new \Omephy\Demo\TaskStore();
+$signals = \Omephy\Demo\Signals::read($datastar);
 
 $title = (string) ($signals['newTitle'] ?? $request->input('title', ''));
 $notes = (string) ($signals['newNotes'] ?? $request->input('notes', ''));
@@ -17,7 +17,7 @@ try {
     $store->create($title, $notes, $priority);
 } catch (\InvalidArgumentException $ex) {
     if (!$request->isDatastar()) {
-        return new \Stardato\Response('', 303, [
+        return new \Omephy\Response('', 303, [
             'Location' => $url('/tasks?' . http_build_query([
                 'error' => $ex->getMessage(),
                 'title' => $title,
@@ -38,7 +38,7 @@ try {
 }
 
 if (!$request->isDatastar()) {
-    return new \Stardato\Response('', 303, ['Location' => $url('/tasks')]);
+    return new \Omephy\Response('', 303, ['Location' => $url('/tasks')]);
 }
 
 $tasks = $store->filter($q, $filter);

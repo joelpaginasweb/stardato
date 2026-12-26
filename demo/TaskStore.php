@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Stardato\Demo;
+namespace Omephy\Demo;
 
 // Demo-only persistence for the reference SPA (plan-build-demoSPA.md §2).
-// Lives OUTSIDE core/: Stardato itself has no database, ORM or models.
+// Lives OUTSIDE core/: Omephy itself has no database, ORM or models.
 // It mimics an external JSON API the pages consume like a React frontend
 // would consume a REST backend. Runtime data goes to data/tasks.json
 // (gitignored, seeded from demo/tasks.seed.json on first use); tests and

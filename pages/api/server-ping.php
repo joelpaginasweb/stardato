@@ -1,6 +1,6 @@
 <?php
 
-/** @var Stardato\DatastarAdapter $datastar */
+/** @var Omephy\DatastarAdapter $datastar */
 $signals = $datastar->readSignals();
 $count = (int) ($signals['count'] ?? 0);
 $next = $count + 1;

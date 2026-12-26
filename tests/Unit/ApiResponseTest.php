@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Stardato\Tests\Unit;
+namespace Omephy\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
-use Stardato\ApiResponse;
+use Omephy\ApiResponse;
 
 final class ApiResponseTest extends TestCase
 {

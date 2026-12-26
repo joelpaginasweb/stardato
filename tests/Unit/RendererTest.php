@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Stardato\Tests\Unit;
+namespace Omephy\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
-use Stardato\Renderer;
+use Omephy\Renderer;
 
 final class RendererTest extends TestCase
 {
@@ -19,7 +19,7 @@ final class RendererTest extends TestCase
     protected function setUp(): void
     {
         $this->baseDir = sys_get_temp_dir() . DIRECTORY_SEPARATOR
-            . 'stardato-renderer-' . str_replace('.', '', uniqid('', true));
+            . 'omephy-renderer-' . str_replace('.', '', uniqid('', true));
         $this->layoutsDir = $this->baseDir . DIRECTORY_SEPARATOR . 'layouts';
         $this->componentsDir = $this->baseDir . DIRECTORY_SEPARATOR . 'components';
         $this->pagesDir = $this->baseDir . DIRECTORY_SEPARATOR . 'pages';
@@ -134,7 +134,7 @@ final class RendererTest extends TestCase
         $result = $this->renderer->renderPage($this->pagesDir . '/defer-throwing-page.php');
         $resolved = $this->renderer->resolveDeferred($result['html'], $result['deferred']);
 
-        $this->assertStringContainsString('data-stardato-deferred-error', $resolved);
+        $this->assertStringContainsString('data-omephy-deferred-error', $resolved);
         $this->assertStringContainsString('Error al cargar el contenido.', $resolved);
         $this->assertStringNotContainsString('defer-secret', $resolved);
     }

@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Stardato;
+namespace Omephy;
 
 use Closure;
 
 // BFF client for external REST/JSON APIs (Fase 1, v2): Laravel, Symfony,
-// vanilla PHP backends, ASP.NET Core, ... Stardato stays UI-only — this
+// vanilla PHP backends, ASP.NET Core, ... Omephy stays UI-only — this
 // client only performs outbound HTTP calls from pages and forwards a
 // controlled allowlist of inbound context headers. It owns no auth and
 // no business logic.
@@ -330,7 +330,7 @@ final class ApiClient
                 } elseif (!empty($this->options['trace'])) {
                     // Fase 5 optional latency trace (development only).
                     error_log(sprintf(
-                        '[stardato-api] %s %s -> %d (%.1f ms)',
+                        '[omephy-api] %s %s -> %d (%.1f ms)',
                         $built[$index]['method'],
                         $built[$index]['url'],
                         $response->status(),

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ac0b9b8906d818b4edcb7b9fd4f75c09",
+    "content-hash": "a53f0f920e2072d448f8c4e9e9cc9fba",
     "packages": [
         {
             "name": "starfederation/datastar-php",
@@ -1820,9 +1820,9 @@
         }
     ],
     "aliases": [],
-    "minimum-stability": "stable",
+    "minimum-stability": "dev",
     "stability-flags": {},
-    "prefer-stable": false,
+    "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
         "php": "^8.3",

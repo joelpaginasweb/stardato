@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Stardato\Tests\Unit;
+namespace Omephy\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Stardato\HttpException;
-use Stardato\Router;
+use Omephy\HttpException;
+use Omephy\Router;
 
 final class RouterTest extends TestCase
 {
@@ -17,7 +17,7 @@ final class RouterTest extends TestCase
     protected function setUp(): void
     {
         $this->pagesDir = sys_get_temp_dir() . DIRECTORY_SEPARATOR
-            . 'stardato-router-' . str_replace('.', '', uniqid('', true));
+            . 'omephy-router-' . str_replace('.', '', uniqid('', true));
 
         $this->writePage('index.php');
         $this->writePage('about.php');

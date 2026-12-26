@@ -1,6 +1,6 @@
 <?php
 $slug = (string) ($params['slug'] ?? '');
-$setTitle('Docs: ' . $slug . ' — Stardato Workspace');
+$setTitle('Docs: ' . $slug . ' — Omephy Workspace');
 ?>
 
 <article class="card">
@@ -9,6 +9,6 @@ $setTitle('Docs: ' . $slug . ' — Stardato Workspace');
         Ruta catch-all <code>pages/docs/[...slug].php</code>: el parámetro <code>slug</code>
         recibe <strong><?= $e($slug) ?></strong> (soporta rutas profundas). Esta vista va envuelta
         por el layout anidado <code>pages/docs/_layout.php</code>, que persiste al navegar entre
-        documentos mientras el shell <code>#stardato-app</code> no se reinicia.
+        documentos mientras el shell <code>#omephy-app</code> no se reinicia.
     </p>
 </article>

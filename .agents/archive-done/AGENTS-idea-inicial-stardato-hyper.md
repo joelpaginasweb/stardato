@@ -1,4 +1,4 @@
-# Stardato
+# Omephy
 *A Hypermedia-first UI framework for building next-generation SPAs with PHP, Datastar, and native Web Components.*
 
 --------------------------------

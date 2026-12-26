@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'name' => 'Stardato Prototype',
+    'name' => 'Omephy Prototype',
     'debug' => false,
     'layout' => 'app',
     // Fase 5 (v2): mutation requests (POST/PUT/PATCH/DELETE) must carry a
@@ -37,8 +37,8 @@ return [
         'forward_headers' => ['authorization', 'cookie', 'accept-language'],
         // Opt-in (disabled by default): relay `Set-Cookie` headers from
         // API responses to the browser, verbatim. Enable only when
-        // Stardato proxies cookie-based auth for an external backend;
-        // Stardato itself still owns no sessions or auth.
+        // Omephy proxies cookie-based auth for an external backend;
+        // Omephy itself still owns no sessions or auth.
         'forward_set_cookie' => false,
         'headers' => ['accept' => 'application/json'],
         'trace' => false,

@@ -16,7 +16,7 @@ $status = (string) ($props['status'] ?? 'all');
             <div class="task-main">
                 <a class="task-title" href="<?= $e($url('/tasks/' . $task['id'])) ?>"><?= $e($task['title']) ?></a>
                 <span class="badge badge-status-<?= $e($task['status']) ?>"><?= $completed ? 'Completada' : 'Pendiente' ?></span>
-                <span class="badge badge-priority">Prioridad <?= $e(\Stardato\Demo\TaskStore::priorityLabel((int) $task['priority'])) ?> (<?= (int) $task['priority'] ?>)</span>
+                <span class="badge badge-priority">Prioridad <?= $e(\Omephy\Demo\TaskStore::priorityLabel((int) $task['priority'])) ?> (<?= (int) $task['priority'] ?>)</span>
                 <?php if ($task['notes'] !== ''): ?>
                     <p class="task-notes"><?= $e($task['notes']) ?></p>
                 <?php endif; ?>

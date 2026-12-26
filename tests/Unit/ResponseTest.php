@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Stardato\Tests\Unit;
+namespace Omephy\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
-use Stardato\Response;
+use Omephy\Response;
 
 final class ResponseTest extends TestCase
 {

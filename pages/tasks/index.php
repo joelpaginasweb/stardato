@@ -1,7 +1,7 @@
 <?php
-$setTitle('Tareas — Stardato Workspace');
+$setTitle('Tareas — Omephy Workspace');
 
-$store = new \Stardato\Demo\TaskStore();
+$store = new \Omephy\Demo\TaskStore();
 
 // Progressive enhancement: a plain (no-JS) form POST handled by this page
 // itself mutates the demo store and answers with Post/Redirect/Get.
@@ -11,7 +11,7 @@ if ($request->method() === 'POST' && !$request->isDatastar()) {
     if ($action === 'toggle') {
         $store->toggle((int) $request->input('id', 0));
 
-        return new \Stardato\Response('', 303, [
+        return new \Omephy\Response('', 303, [
             'Location' => $url('/tasks?' . http_build_query([
                 'q' => (string) $request->input('q', ''),
                 'status' => (string) $request->input('status', 'all'),
@@ -27,9 +27,9 @@ if ($request->method() === 'POST' && !$request->isDatastar()) {
         try {
             $store->create($title, $notes, $priority);
 
-            return new \Stardato\Response('', 303, ['Location' => $url('/tasks')]);
+            return new \Omephy\Response('', 303, ['Location' => $url('/tasks')]);
         } catch (\InvalidArgumentException $ex) {
-            return new \Stardato\Response('', 303, [
+            return new \Omephy\Response('', 303, [
                 'Location' => $url('/tasks?' . http_build_query([
                     'error' => $ex->getMessage(),
                     'title' => $title,

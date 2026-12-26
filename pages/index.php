@@ -1,7 +1,7 @@
 <?php
-$setTitle('Inicio — Stardato SPA');
+$setTitle('Inicio — Omephy SPA');
 
-$store = new \Stardato\Demo\TaskStore();
+$store = new \Omephy\Demo\TaskStore();
 $counts = $store->counts();
 $percent = $counts['total'] > 0 ? (int) round($counts['completed'] * 100 / $counts['total']) : 0;
 
@@ -11,7 +11,7 @@ $recent = array_slice($recent, 0, 3);
 ?>
 
 <section class="page-hero">
-    <h1>Stardato Hypermedia SPA</h1>
+    <h1>Omephy Hypermedia SPA</h1>
     <p>Navega entre páginas sin recargar el documento. Observa la hora de carga en la barra lateral: <strong>el layout persistente no se destruye</strong>.</p>
 </section>
 
@@ -56,7 +56,7 @@ $recent = array_slice($recent, 0, 3);
     <?php }) ?>
 
     <?= $component('ui/card', ['title' => '1. Reactividad local + SSE (Datastar)'], function () use ($url, $e) { ?>
-        <div data-signals="{ count: 0, note: 'Hola Stardato' }">
+        <div data-signals="{ count: 0, note: 'Hola Omephy' }">
             <p>Señal local <code>$count</code>: <strong data-text="$count"></strong></p>
             <div class="actions">
                 <button class="btn" data-on:click="$count++">+1 Local (sin servidor)</button>
@@ -74,7 +74,7 @@ $recent = array_slice($recent, 0, 3);
         <p>Este Custom Element mantiene su estado interno (dibujo/notas locales) aunque Datastar actualice el servidor arriba. Su estado inicial llega vía el puente JSON de Fase 4:</p>
         <?= $jsonData('pad-home-data', ['label' => 'Estado local 60 FPS', 'note' => 'Nota semilla desde PHP (JSON)']) ?>
         <div data-signals="{padNote: ''}" data-on:pad-change="$padNote = evt.detail.note">
-            <stardato-pad data-ignore-morph data-props="pad-home-data" label="Estado local 60 FPS"></stardato-pad>
+            <omephy-pad data-ignore-morph data-props="pad-home-data" label="Estado local 60 FPS"></omephy-pad>
             <p>Nota recibida vía <code>pad-change</code>: <strong data-text="$padNote"></strong></p>
         </div>
     <?php }) ?>

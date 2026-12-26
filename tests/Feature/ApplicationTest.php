@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Stardato\Tests\Feature;
+namespace Omephy\Tests\Feature;
 
 use PHPUnit\Framework\TestCase;
-use Stardato\ApiClient;
-use Stardato\Application;
-use Stardato\Request;
-use Stardato\Response;
+use Omephy\ApiClient;
+use Omephy\Application;
+use Omephy\Request;
+use Omephy\Response;
 
 final class ApplicationTest extends TestCase
 {
@@ -23,7 +23,7 @@ final class ApplicationTest extends TestCase
         // Isolate the demo TaskStore (plan-build-demoSPA) in a temp copy of
         // the seed so mutations never touch the shipped data file.
         $this->demoDataFile = sys_get_temp_dir() . DIRECTORY_SEPARATOR
-            . 'stardato-demo-' . str_replace('.', '', uniqid('', true)) . '.json';
+            . 'omephy-demo-' . str_replace('.', '', uniqid('', true)) . '.json';
         copy(dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'demo' . DIRECTORY_SEPARATOR . 'tasks.seed.json', $this->demoDataFile);
         putenv('STARDATO_DEMO_DATA=' . $this->demoDataFile);
     }
@@ -45,9 +45,9 @@ final class ApplicationTest extends TestCase
 
         $this->assertSame(200, $response->status());
         $this->assertStringContainsString('<!DOCTYPE html>', $response->content());
-        $this->assertStringContainsString('id="stardato-app"', $response->content());
-        $this->assertStringContainsString('id="stardato-page"', $response->content());
-        $this->assertStringContainsString('Stardato Hypermedia SPA', $response->content());
+        $this->assertStringContainsString('id="omephy-app"', $response->content());
+        $this->assertStringContainsString('id="omephy-page"', $response->content());
+        $this->assertStringContainsString('Omephy Hypermedia SPA', $response->content());
     }
 
     public function testSpaNavigationReturnsDatastarPatchElementsAndTitleHeader(): void
@@ -58,17 +58,17 @@ final class ApplicationTest extends TestCase
 
         $headers = $response->headers();
         $this->assertSame('text/event-stream', $headers['Content-Type'] ?? null);
-        $this->assertArrayHasKey('X-Stardato-Title', $headers);
-        $this->assertSame('Inicio — Stardato SPA', rawurldecode($headers['X-Stardato-Title']));
+        $this->assertArrayHasKey('X-Omephy-Title', $headers);
+        $this->assertSame('Inicio — Omephy SPA', rawurldecode($headers['X-Omephy-Title']));
 
         $output = $this->captureStream($response);
 
         $this->assertStringContainsString('event: datastar-patch-elements', $output);
-        $this->assertStringContainsString('data: selector #stardato-page', $output);
-        $this->assertStringContainsString('<main id="stardato-page">', $output);
-        $this->assertStringContainsString('Stardato Hypermedia SPA', $output);
+        $this->assertStringContainsString('data: selector #omephy-page', $output);
+        $this->assertStringContainsString('<main id="omephy-page">', $output);
+        $this->assertStringContainsString('Omephy Hypermedia SPA', $output);
         $this->assertStringNotContainsString('<!DOCTYPE html>', $output);
-        $this->assertStringNotContainsString('id="stardato-app"', $output);
+        $this->assertStringNotContainsString('id="omephy-app"', $output);
     }
 
     public function testNotFoundFullDocument(): void
@@ -88,17 +88,17 @@ final class ApplicationTest extends TestCase
 
         $headers = $response->headers();
         $this->assertSame('text/event-stream', $headers['Content-Type'] ?? null);
-        $this->assertArrayHasKey('X-Stardato-Title', $headers);
-        $this->assertStringContainsString('Error 404', rawurldecode($headers['X-Stardato-Title']));
+        $this->assertArrayHasKey('X-Omephy-Title', $headers);
+        $this->assertStringContainsString('Error 404', rawurldecode($headers['X-Omephy-Title']));
 
         $output = $this->captureStream($response);
 
         $this->assertStringContainsString('event: datastar-patch-elements', $output);
-        $this->assertStringContainsString('<main id="stardato-page">', $output);
-        $this->assertStringContainsString('stardato-error', $output);
+        $this->assertStringContainsString('<main id="omephy-page">', $output);
+        $this->assertStringContainsString('omephy-error', $output);
         $this->assertStringContainsString('404', $output);
         $this->assertStringNotContainsString('<!DOCTYPE html>', $output);
-        $this->assertStringNotContainsString('id="stardato-app"', $output);
+        $this->assertStringNotContainsString('id="omephy-app"', $output);
     }
 
     public function testMethodNotAllowedFullDocumentHasAllowHeader(): void
@@ -119,16 +119,16 @@ final class ApplicationTest extends TestCase
         $headers = $response->headers();
         $this->assertSame('text/event-stream', $headers['Content-Type'] ?? null);
         $this->assertSame('GET, POST, PUT, PATCH, DELETE', $headers['Allow'] ?? null);
-        $this->assertArrayHasKey('X-Stardato-Title', $headers);
-        $this->assertStringContainsString('Error 405', rawurldecode($headers['X-Stardato-Title']));
+        $this->assertArrayHasKey('X-Omephy-Title', $headers);
+        $this->assertStringContainsString('Error 405', rawurldecode($headers['X-Omephy-Title']));
 
         $output = $this->captureStream($response);
 
         $this->assertStringContainsString('event: datastar-patch-elements', $output);
-        $this->assertStringContainsString('<main id="stardato-page">', $output);
+        $this->assertStringContainsString('<main id="omephy-page">', $output);
         $this->assertStringContainsString('405', $output);
         $this->assertStringNotContainsString('<!DOCTYPE html>', $output);
-        $this->assertStringNotContainsString('id="stardato-app"', $output);
+        $this->assertStringNotContainsString('id="omephy-app"', $output);
     }
 
     public function testPostIsAllowedOnExistingRoute(): void
@@ -136,7 +136,7 @@ final class ApplicationTest extends TestCase
         $response = $this->app->handle($this->request('POST', '/about'));
 
         $this->assertSame(200, $response->status());
-        $this->assertStringContainsString('Acerca de Stardato', $response->content());
+        $this->assertStringContainsString('Acerca de Omephy', $response->content());
     }
 
     public function testServerPingSsePatchesElementsAndSignals(): void
@@ -199,7 +199,7 @@ final class ApplicationTest extends TestCase
             $this->assertSame(500, $response->status());
             $headers = $response->headers();
             $this->assertSame('text/event-stream', $headers['Content-Type'] ?? null);
-            $this->assertStringContainsString('Error 500', rawurldecode($headers['X-Stardato-Title'] ?? ''));
+            $this->assertStringContainsString('Error 500', rawurldecode($headers['X-Omephy-Title'] ?? ''));
 
             $output = $this->captureStream($response);
             $this->assertStringContainsString('event: datastar-patch-elements', $output);
@@ -217,7 +217,7 @@ final class ApplicationTest extends TestCase
         $response = $this->app->handle($this->request('GET', '/'));
 
         $this->assertSame(200, $response->status());
-        $this->assertSame('X-Stardato-Navigation', $response->headers()['Vary'] ?? null);
+        $this->assertSame('X-Omephy-Navigation', $response->headers()['Vary'] ?? null);
     }
 
     public function testSpaNavigationHasVaryHeader(): void
@@ -225,18 +225,18 @@ final class ApplicationTest extends TestCase
         $response = $this->app->handle($this->request('GET', '/', spa: true));
 
         $this->assertSame(200, $response->status());
-        $this->assertSame('X-Stardato-Navigation', $response->headers()['Vary'] ?? null);
+        $this->assertSame('X-Omephy-Navigation', $response->headers()['Vary'] ?? null);
     }
 
     public function testErrorResponsesHaveVaryHeader(): void
     {
         $full = $this->app->handle($this->request('GET', '/definitely-missing'));
         $this->assertSame(404, $full->status());
-        $this->assertSame('X-Stardato-Navigation', $full->headers()['Vary'] ?? null);
+        $this->assertSame('X-Omephy-Navigation', $full->headers()['Vary'] ?? null);
 
         $spa = $this->app->handle($this->request('GET', '/definitely-missing', spa: true));
         $this->assertSame(404, $spa->status());
-        $this->assertSame('X-Stardato-Navigation', $spa->headers()['Vary'] ?? null);
+        $this->assertSame('X-Omephy-Navigation', $spa->headers()['Vary'] ?? null);
     }
 
     public function testErrorResponseFallsBackToMinimalHtmlWhenLayoutThrows(): void
@@ -247,9 +247,9 @@ final class ApplicationTest extends TestCase
             $response = $app->handle($this->request('GET', '/definitely-missing'));
 
             $this->assertSame(404, $response->status());
-            $this->assertSame('X-Stardato-Navigation', $response->headers()['Vary'] ?? null);
+            $this->assertSame('X-Omephy-Navigation', $response->headers()['Vary'] ?? null);
             $this->assertStringContainsString('<!DOCTYPE html>', $response->content());
-            $this->assertStringContainsString('stardato-error', $response->content());
+            $this->assertStringContainsString('omephy-error', $response->content());
             $this->assertStringContainsString('404', $response->content());
             $this->assertStringNotContainsString('layout-secret', $response->content());
         } finally {
@@ -265,7 +265,7 @@ final class ApplicationTest extends TestCase
             $response = $app->handle($this->request('GET', '/boom'));
 
             $this->assertSame(500, $response->status());
-            $this->assertSame('X-Stardato-Navigation', $response->headers()['Vary'] ?? null);
+            $this->assertSame('X-Omephy-Navigation', $response->headers()['Vary'] ?? null);
             $this->assertStringContainsString('<!DOCTYPE html>', $response->content());
             $this->assertStringContainsString('Internal Server Error', $response->content());
             $this->assertStringNotContainsString('boom-secret', $response->content());
@@ -295,13 +295,13 @@ final class ApplicationTest extends TestCase
         $response = $this->app->handle($this->request('GET', '/tasks'));
 
         $this->assertSame(200, $response->status());
-        $this->assertStringContainsString('<title>Tareas — Stardato Workspace</title>', $response->content());
+        $this->assertStringContainsString('<title>Tareas — Omephy Workspace</title>', $response->content());
         $this->assertStringContainsString('id="task-list"', $response->content());
         $this->assertStringContainsString('Preparar el informe semanal', $response->content());
         $this->assertStringContainsString('data-on:input__debounce.500ms', $response->content());
         $this->assertStringContainsString('>Pendientes</button>', $response->content());
         $this->assertStringContainsString('id="task-create-errors"', $response->content());
-        $this->assertStringContainsString('stardato-priority-slider', $response->content());
+        $this->assertStringContainsString('omephy-priority-slider', $response->content());
         $this->assertStringContainsString('data-ignore-morph', $response->content());
     }
 
@@ -320,7 +320,7 @@ final class ApplicationTest extends TestCase
         $response = $this->app->handle($this->request('GET', '/tasks', spa: true));
 
         $this->assertSame(200, $response->status());
-        $this->assertSame('Tareas — Stardato Workspace', rawurldecode($response->headers()['X-Stardato-Title'] ?? ''));
+        $this->assertSame('Tareas — Omephy Workspace', rawurldecode($response->headers()['X-Omephy-Title'] ?? ''));
 
         $output = $this->captureStream($response);
         $this->assertStringContainsString('event: datastar-patch-elements', $output);
@@ -333,11 +333,11 @@ final class ApplicationTest extends TestCase
         $response = $this->app->handle($this->request('GET', '/tasks/4'));
 
         $this->assertSame(200, $response->status());
-        $this->assertStringContainsString('<title>Tarea #4 — Stardato Workspace</title>', $response->content());
+        $this->assertStringContainsString('<title>Tarea #4 — Omephy Workspace</title>', $response->content());
         $this->assertStringContainsString('Probar el filtrado en vivo con Datastar', $response->content());
         $this->assertStringContainsString('id="task-detail"', $response->content());
         $this->assertStringContainsString('Guardar cambios', $response->content());
-        $this->assertStringContainsString('stardato-priority-slider', $response->content());
+        $this->assertStringContainsString('omephy-priority-slider', $response->content());
         $this->assertStringContainsString('value="5"', $response->content());
     }
 
@@ -360,7 +360,7 @@ final class ApplicationTest extends TestCase
         $response = $this->app->handle($this->request('GET', '/settings'));
 
         $this->assertSame(200, $response->status());
-        $this->assertStringContainsString('<title>Ajustes — Stardato Workspace</title>', $response->content());
+        $this->assertStringContainsString('<title>Ajustes — Omephy Workspace</title>', $response->content());
         $this->assertStringContainsString('Ajustes y preferencias', $response->content());
         $this->assertStringContainsString('Tema oscuro', $response->content());
     }
@@ -728,12 +728,12 @@ final class ApplicationTest extends TestCase
     {
         $put = $this->app->handle($this->request('PUT', '/about'));
         $this->assertSame(200, $put->status());
-        $this->assertStringContainsString('Acerca de Stardato', $put->content());
+        $this->assertStringContainsString('Acerca de Omephy', $put->content());
 
         $delete = $this->app->handle($this->request('DELETE', '/about', spa: true));
         $this->assertSame(200, $delete->status());
         $output = $this->captureStream($delete);
-        $this->assertStringContainsString('Acerca de Stardato', $output);
+        $this->assertStringContainsString('Acerca de Omephy', $output);
     }
 
     public function testCatchAllDocsRouteRendersSlugInsideNestedLayout(): void
@@ -836,7 +836,7 @@ final class ApplicationTest extends TestCase
         try {
             $response = $app->handle($this->request('POST', '/redirect', spa: true));
             $this->assertSame(200, $response->status());
-            $this->assertSame('/admin/panel', $response->headers()['X-Stardato-Redirect'] ?? null);
+            $this->assertSame('/admin/panel', $response->headers()['X-Omephy-Redirect'] ?? null);
         } finally {
             $this->deleteDirectory($baseDir);
         }
@@ -854,7 +854,7 @@ final class ApplicationTest extends TestCase
 
             $spa = $app->handle($this->request('GET', '/missing', spa: true));
             $this->assertSame(404, $spa->status());
-            $this->assertStringContainsString('No encontrado a medida', rawurldecode($spa->headers()['X-Stardato-Title'] ?? ''));
+            $this->assertStringContainsString('No encontrado a medida', rawurldecode($spa->headers()['X-Omephy-Title'] ?? ''));
             $output = $this->captureStream($spa);
             $this->assertStringContainsString('custom-404-marker', $output);
             $this->assertStringNotContainsString('<!DOCTYPE html>', $output);
@@ -884,7 +884,7 @@ final class ApplicationTest extends TestCase
         try {
             $response = $app->handle($this->request('GET', '/missing'));
             $this->assertSame(404, $response->status());
-            $this->assertStringContainsString('stardato-error', $response->content());
+            $this->assertStringContainsString('omephy-error', $response->content());
             $this->assertStringContainsString('404', $response->content());
             $this->assertStringNotContainsString('error-page-secret', $response->content());
         } finally {
@@ -902,7 +902,7 @@ final class ApplicationTest extends TestCase
             $response = $app->handle($this->request('GET', '/stream', spa: true));
             $this->assertSame(200, $response->status());
             $this->assertSame('text/event-stream', $response->headers()['Content-Type'] ?? null);
-            $this->assertSame('Stream', rawurldecode($response->headers()['X-Stardato-Title'] ?? ''));
+            $this->assertSame('Stream', rawurldecode($response->headers()['X-Omephy-Title'] ?? ''));
 
             $output = $this->captureStream($response);
         } finally {
@@ -952,7 +952,7 @@ final class ApplicationTest extends TestCase
 
     public function testDeferredProducersRunInOrderAndFanOutConcurrentlyInsideEachProducer(): void
     {
-        $GLOBALS['stardato_defer_order'] = [];
+        $GLOBALS['omephy_defer_order'] = [];
         $batches = [];
         $transport = static function (array $requests) use (&$batches): array {
             $batches[] = array_map(static fn(array $r): string => $r['url'], $requests);
@@ -990,8 +990,8 @@ final class ApplicationTest extends TestCase
         }
 
         // Producers ran sequentially in registration order...
-        $this->assertSame(['a', 'b'], $GLOBALS['stardato_defer_order']);
-        unset($GLOBALS['stardato_defer_order']);
+        $this->assertSame(['a', 'b'], $GLOBALS['omephy_defer_order']);
+        unset($GLOBALS['omephy_defer_order']);
 
         // ...and each producer's concurrent() fan-out was a single
         // transport round-trip (one batch carrying both requests).
@@ -1121,7 +1121,7 @@ final class ApplicationTest extends TestCase
         try {
             $response = $app->handle($this->request('GET', '/boom'));
             $this->assertSame(500, $response->status());
-            $this->assertStringContainsString('stardato-error-overlay', $response->content());
+            $this->assertStringContainsString('omephy-error-overlay', $response->content());
             $this->assertStringContainsString('RuntimeException', $response->content());
             $this->assertStringContainsString('boom-secret', $response->content());
         } finally {
@@ -1133,7 +1133,7 @@ final class ApplicationTest extends TestCase
         try {
             $response = $app2->handle($this->request('GET', '/boom'));
             $this->assertSame(500, $response->status());
-            $this->assertStringNotContainsString('stardato-error-overlay', $response->content());
+            $this->assertStringNotContainsString('omephy-error-overlay', $response->content());
             $this->assertStringNotContainsString('boom-secret', $response->content());
         } finally {
             $this->deleteDirectory($baseDir2);
@@ -1149,7 +1149,7 @@ final class ApplicationTest extends TestCase
     private function makeSecurityApp(bool $csrf, string $nonce = ''): array
     {
         $baseDir = sys_get_temp_dir() . DIRECTORY_SEPARATOR
-            . 'stardato-security-' . str_replace('.', '', uniqid('', true));
+            . 'omephy-security-' . str_replace('.', '', uniqid('', true));
 
         foreach (['config', 'pages', 'layouts', 'components'] as $dir) {
             mkdir($baseDir . DIRECTORY_SEPARATOR . $dir, 0777, true);
@@ -1171,7 +1171,7 @@ final class ApplicationTest extends TestCase
         );
         file_put_contents(
             $baseDir . $ds . 'layouts' . $ds . 'app.php',
-            '<!DOCTYPE html><html><head><title><?= $e($title) ?></title><script src="/x.js" nonce="<?= $e($cspNonce) ?>"></script></head><body><main id="stardato-page"><?= $slot ?></main></body></html>'
+            '<!DOCTYPE html><html><head><title><?= $e($title) ?></title><script src="/x.js" nonce="<?= $e($cspNonce) ?>"></script></head><body><main id="omephy-page"><?= $slot ?></main></body></html>'
         );
 
         return [new Application($baseDir), $baseDir];
@@ -1185,7 +1185,7 @@ final class ApplicationTest extends TestCase
     private function makeStreamingApp(): array
     {
         $baseDir = sys_get_temp_dir() . DIRECTORY_SEPARATOR
-            . 'stardato-streaming-' . str_replace('.', '', uniqid('', true));
+            . 'omephy-streaming-' . str_replace('.', '', uniqid('', true));
 
         foreach (['config', 'pages', 'layouts', 'components'] as $dir) {
             mkdir($baseDir . DIRECTORY_SEPARATOR . $dir, 0777, true);
@@ -1207,7 +1207,7 @@ PHP
         );
         file_put_contents(
             $baseDir . $ds . 'layouts' . $ds . 'app.php',
-            '<!DOCTYPE html><html><head><title><?= $e($title) ?></title></head><body><main id="stardato-page"><?= $slot ?></main></body></html>'
+            '<!DOCTYPE html><html><head><title><?= $e($title) ?></title></head><body><main id="omephy-page"><?= $slot ?></main></body></html>'
         );
 
         return [new Application($baseDir), $baseDir];
@@ -1223,7 +1223,7 @@ PHP
     private function makeStreamingApiApp(callable $transport): array
     {
         $baseDir = sys_get_temp_dir() . DIRECTORY_SEPARATOR
-            . 'stardato-streaming-api-' . str_replace('.', '', uniqid('', true));
+            . 'omephy-streaming-api-' . str_replace('.', '', uniqid('', true));
 
         foreach (['config', 'pages', 'layouts', 'components'] as $dir) {
             mkdir($baseDir . DIRECTORY_SEPARATOR . $dir, 0777, true);
@@ -1241,7 +1241,7 @@ PHP
 <?php $api->get('/shell'); ?>
 <h1>Shell API inmediato</h1>
 <?= $defer('part-a', static function () use ($api, $e): string {
-    $GLOBALS['stardato_defer_order'][] = 'a';
+    $GLOBALS['omephy_defer_order'][] = 'a';
     $r = $api->concurrent([
         'a1' => ['GET', '/a1'],
         'a2' => ['GET', '/a2'],
@@ -1250,7 +1250,7 @@ PHP
     return '<div id="part-a">A:' . $e($r['a1']->data()['label'] ?? '') . '+' . $e($r['a2']->data()['label'] ?? '') . '</div>';
 }, '<div id="part-a">cargando A</div>') ?>
 <?= $defer('part-b', static function () use ($api, $e): string {
-    $GLOBALS['stardato_defer_order'][] = 'b';
+    $GLOBALS['omephy_defer_order'][] = 'b';
     $r = $api->concurrent([
         'b1' => ['GET', '/b1'],
         'b2' => ['GET', '/b2'],
@@ -1262,7 +1262,7 @@ PHP
         );
         file_put_contents(
             $baseDir . $ds . 'layouts' . $ds . 'app.php',
-            '<!DOCTYPE html><html><head><title><?= $e($title) ?></title></head><body><main id="stardato-page"><?= $slot ?></main></body></html>'
+            '<!DOCTYPE html><html><head><title><?= $e($title) ?></title></head><body><main id="omephy-page"><?= $slot ?></main></body></html>'
         );
 
         $client = new ApiClient('http://external.test', options: ['retry_delay_ms' => 0], transport: $transport);
@@ -1279,7 +1279,7 @@ PHP
     private function makeNestedLayoutApp(): array
     {
         $baseDir = sys_get_temp_dir() . DIRECTORY_SEPARATOR
-            . 'stardato-nested-' . str_replace('.', '', uniqid('', true));
+            . 'omephy-nested-' . str_replace('.', '', uniqid('', true));
 
         foreach (['config', 'pages/admin', 'layouts', 'components'] as $dir) {
             mkdir($baseDir . DIRECTORY_SEPARATOR . $dir, 0777, true);
@@ -1312,15 +1312,15 @@ PHP
         );
         file_put_contents(
             $baseDir . $ds . 'pages' . $ds . 'redirect.php',
-            "<?php return new \\Stardato\\Response('', 200, ['X-Stardato-Redirect' => '/admin/panel']);"
+            "<?php return new \\Omephy\\Response('', 200, ['X-Omephy-Redirect' => '/admin/panel']);"
         );
         file_put_contents(
             $baseDir . $ds . 'layouts' . $ds . 'app.php',
-            '<!DOCTYPE html><html data-outer-shell><head><title><?= $e($title) ?></title><link rel="stylesheet" href="<?= $e($asset(\'assets/site.css\')) ?>"></head><body><div id="stardato-app"><main id="stardato-page"><?= $slot ?></main></div></body></html>'
+            '<!DOCTYPE html><html data-outer-shell><head><title><?= $e($title) ?></title><link rel="stylesheet" href="<?= $e($asset(\'assets/site.css\')) ?>"></head><body><div id="omephy-app"><main id="omephy-page"><?= $slot ?></main></div></body></html>'
         );
         file_put_contents(
             $baseDir . $ds . 'layouts' . $ds . 'bare.php',
-            '<!DOCTYPE html><html data-bare-shell><head><title><?= $e($title) ?></title></head><body><main id="stardato-page"><?= $slot ?></main></body></html>'
+            '<!DOCTYPE html><html data-bare-shell><head><title><?= $e($title) ?></title></head><body><main id="omephy-page"><?= $slot ?></main></body></html>'
         );
 
         return [new Application($baseDir), $baseDir];
@@ -1334,7 +1334,7 @@ PHP
     private function makeCustomErrorApp(bool $broken404 = false): array
     {
         $baseDir = sys_get_temp_dir() . DIRECTORY_SEPARATOR
-            . 'stardato-custom-error-' . str_replace('.', '', uniqid('', true));
+            . 'omephy-custom-error-' . str_replace('.', '', uniqid('', true));
 
         foreach (['config', 'pages', 'layouts', 'components'] as $dir) {
             mkdir($baseDir . DIRECTORY_SEPARATOR . $dir, 0777, true);
@@ -1361,7 +1361,7 @@ PHP
         );
         file_put_contents(
             $baseDir . $ds . 'layouts' . $ds . 'app.php',
-            '<!DOCTYPE html><html><head><title><?= $e($title) ?></title></head><body><main id="stardato-page"><?= $slot ?></main></body></html>'
+            '<!DOCTYPE html><html><head><title><?= $e($title) ?></title></head><body><main id="omephy-page"><?= $slot ?></main></body></html>'
         );
 
         return [new Application($baseDir), $baseDir];
@@ -1377,7 +1377,7 @@ PHP
     private function makeApiApp(callable $transport, bool $forwardSetCookie = false): array
     {
         $baseDir = sys_get_temp_dir() . DIRECTORY_SEPARATOR
-            . 'stardato-api-' . str_replace('.', '', uniqid('', true));
+            . 'omephy-api-' . str_replace('.', '', uniqid('', true));
 
         foreach (['config', 'pages', 'layouts', 'components'] as $dir) {
             mkdir($baseDir . DIRECTORY_SEPARATOR . $dir, 0777, true);
@@ -1410,7 +1410,7 @@ PHP
         );
         file_put_contents(
             $baseDir . DIRECTORY_SEPARATOR . 'layouts' . DIRECTORY_SEPARATOR . 'app.php',
-            '<!DOCTYPE html><html><head><title><?= $e($title) ?></title></head><body><main id="stardato-page"><?= $slot ?></main></body></html>'
+            '<!DOCTYPE html><html><head><title><?= $e($title) ?></title></head><body><main id="omephy-page"><?= $slot ?></main></body></html>'
         );
 
         $client = new ApiClient('http://external.test', options: ['retry_delay_ms' => 0], transport: $transport);
@@ -1419,7 +1419,7 @@ PHP
     }
 
     /**
-     * Builds a throwaway Stardato app whose page throws and whose layout also
+     * Builds a throwaway Omephy app whose page throws and whose layout also
      * throws, so the minimal-HTML fallback in errorResponse() is exercised.
      *
      * @return array{Application, string}
@@ -1427,7 +1427,7 @@ PHP
     private function makeBrokenLayoutApp(): array
     {
         $baseDir = sys_get_temp_dir() . DIRECTORY_SEPARATOR
-            . 'stardato-broken-layout-' . str_replace('.', '', uniqid('', true));
+            . 'omephy-broken-layout-' . str_replace('.', '', uniqid('', true));
 
         foreach (['config', 'pages', 'layouts', 'components'] as $dir) {
             mkdir($baseDir . DIRECTORY_SEPARATOR . $dir, 0777, true);
@@ -1450,7 +1450,7 @@ PHP
     }
 
     /**
-     * Builds a throwaway Stardato app (in a temp dir) whose only page throws,
+     * Builds a throwaway Omephy app (in a temp dir) whose only page throws,
      * so the 500 path can be characterized without shipping a broken route.
      *
      * @return array{Application, string}
@@ -1458,7 +1458,7 @@ PHP
     private function makeThrowingApp(bool $debug = false): array
     {
         $baseDir = sys_get_temp_dir() . DIRECTORY_SEPARATOR
-            . 'stardato-500-' . str_replace('.', '', uniqid('', true));
+            . 'omephy-500-' . str_replace('.', '', uniqid('', true));
 
         foreach (['config', 'pages', 'layouts', 'components'] as $dir) {
             mkdir($baseDir . DIRECTORY_SEPARATOR . $dir, 0777, true);
@@ -1474,7 +1474,7 @@ PHP
         );
         file_put_contents(
             $baseDir . DIRECTORY_SEPARATOR . 'layouts' . DIRECTORY_SEPARATOR . 'app.php',
-            '<!DOCTYPE html><html><head><title><?= $e($title) ?></title></head><body><main id="stardato-page"><?= $slot ?></main></body></html>'
+            '<!DOCTYPE html><html><head><title><?= $e($title) ?></title></head><body><main id="omephy-page"><?= $slot ?></main></body></html>'
         );
 
         return [new Application($baseDir), $baseDir];
@@ -1513,7 +1513,7 @@ PHP
         $defaults = in_array(strtoupper($method), ['POST', 'PUT', 'PATCH', 'DELETE'], true)
             ? ['origin' => 'http://localhost', 'host' => 'localhost']
             : [];
-        $merged = array_merge($defaults, $spa ? ['x-stardato-navigation' => '1'] : [], $headers);
+        $merged = array_merge($defaults, $spa ? ['x-omephy-navigation' => '1'] : [], $headers);
 
         if (($merged['origin'] ?? null) === null) {
             unset($merged['origin']);

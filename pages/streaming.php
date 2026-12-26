@@ -1,5 +1,5 @@
 <?php
-$setTitle('Streaming — Stardato Workspace');
+$setTitle('Streaming — Omephy Workspace');
 ?>
 
 <section class="page-hero">

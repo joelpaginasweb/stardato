@@ -14,26 +14,26 @@ const { test, expect } = require('@playwright/test');
 //     validation/success, toggle, detail edit, priority slider survival,
 //     settings theme signal and classic-HTTP task forms without JS.
 //  8. Upgrade v2 Fase 2: catch-all + nested docs layout persistence,
-//     intercepted GET form, data-stardato-loading and X-Stardato-Redirect;
+//     intercepted GET form, data-omephy-loading and X-Omephy-Redirect;
 //     PUT/PATCH/DELETE are accepted methods (405 now only for HEAD).
 
 test.describe('SPA navigation', () => {
-  test('navigates without destroying #stardato-app; back/forward restore URL and title', async ({ page }) => {
+  test('navigates without destroying #omephy-app; back/forward restore URL and title', async ({ page }) => {
     await page.goto('/');
     await expect(page).toHaveTitle(/Inicio/);
 
     const sameLayoutNode = async () =>
-      page.evaluate(() => window.__stardatoAppNode === document.getElementById('stardato-app'));
+      page.evaluate(() => window.__omephyAppNode === document.getElementById('omephy-app'));
 
     await page.evaluate(() => {
-      window.__stardatoAppNode = document.getElementById('stardato-app');
+      window.__omephyAppNode = document.getElementById('omephy-app');
     });
     expect(await sameLayoutNode()).toBe(true);
 
     await page.getByRole('link', { name: 'Acerca', exact: true }).click();
     await expect(page).toHaveURL(/\/about$/);
     await expect(page).toHaveTitle(/Acerca/);
-    await expect(page.getByText('Acerca de Stardato')).toBeVisible();
+    await expect(page.getByText('Acerca de Omephy')).toBeVisible();
     expect(await sameLayoutNode()).toBe(true);
 
     await page.goBack();
@@ -78,7 +78,7 @@ test.describe('Datastar SSE', () => {
   test('web component state survives a Datastar patch and pad-change is consumed', async ({ page }) => {
     await page.goto('/');
 
-    const pad = page.locator('stardato-pad');
+    const pad = page.locator('omephy-pad');
     await expect(pad).toBeVisible();
 
     await pad.evaluate((el) => {
@@ -145,12 +145,12 @@ test.describe('Reference Demo SPA (TaskBoard)', () => {
     await expect(page.getByPlaceholder('Notas opcionales')).toHaveValue('borrador e2e');
 
     // Priority slider: props-down value, events-up, survives a list patch.
-    const slider = page.locator('stardato-priority-slider input[type="range"]').first();
+    const slider = page.locator('omephy-priority-slider input[type="range"]').first();
     await slider.evaluate((el) => {
       el.value = '4';
       el.dispatchEvent(new Event('input', { bubbles: true }));
     });
-    await expect(page.locator('stardato-priority-slider output').first()).toContainText('Alta (4)');
+    await expect(page.locator('omephy-priority-slider output').first()).toContainText('Alta (4)');
 
     await page.getByPlaceholder('Buscar tareas…').fill('informe');
     await expect(page.locator('#task-list')).toContainText('Preparar el informe semanal');
@@ -177,12 +177,12 @@ test.describe('Reference Demo SPA (TaskBoard)', () => {
     await expect(page).toHaveTitle(/Tarea #1/);
 
     await page.locator('#task-detail textarea').fill('Notas editadas en el detalle');
-    const slider = page.locator('#task-detail stardato-priority-slider input[type="range"]');
+    const slider = page.locator('#task-detail omephy-priority-slider input[type="range"]');
     await slider.evaluate((el) => {
       el.value = '5';
       el.dispatchEvent(new Event('input', { bubbles: true }));
     });
-    await expect(page.locator('#task-detail stardato-priority-slider output')).toContainText('Alta (5)');
+    await expect(page.locator('#task-detail omephy-priority-slider output')).toContainText('Alta (5)');
 
     await page.getByRole('button', { name: 'Guardar cambios' }).click();
     await expect(page.locator('#task-detail')).toContainText('Prioridad Alta (5)');
@@ -222,7 +222,7 @@ test.describe('Reference Demo SPA (TaskBoard)', () => {
 
   test('web component hydrates its initial state from the JSON bridge', async ({ page }) => {
     await page.goto('/');
-    const pad = page.locator('stardato-pad');
+    const pad = page.locator('omephy-pad');
     const seeded = await pad.evaluate((el) => el.shadowRoot.querySelector('#wc-input')?.value);
     expect(seeded).toBe('Nota semilla desde PHP (JSON)');
   });
@@ -232,7 +232,7 @@ test.describe('Upgrade v2 Fase 2', () => {
   test('catch-all docs route renders deep slugs inside the nested layout; shell persists', async ({ page }) => {
     await page.goto('/');
     await page.evaluate(() => {
-      window.__stardatoAppNode = document.getElementById('stardato-app');
+      window.__omephyAppNode = document.getElementById('omephy-app');
     });
 
     await page.getByRole('link', { name: 'Docs', exact: true }).click();
@@ -245,7 +245,7 @@ test.describe('Upgrade v2 Fase 2', () => {
     await expect(page).toHaveURL(/\/docs\/api-reference$/);
     await expect(page.locator('[data-docs-layout]')).toContainText('api-reference');
 
-    const sameNode = await page.evaluate(() => window.__stardatoAppNode === document.getElementById('stardato-app'));
+    const sameNode = await page.evaluate(() => window.__omephyAppNode === document.getElementById('omephy-app'));
     expect(sameNode).toBe(true);
   });
 
@@ -253,13 +253,13 @@ test.describe('Upgrade v2 Fase 2', () => {
     await page.goto('/docs/guia/instalacion/linux');
     await expect(page).toHaveTitle(/Docs: guia\/instalacion\/linux/);
     await expect(page.locator('[data-docs-layout]')).toContainText('guia/instalacion/linux');
-    await expect(page.locator('#stardato-app')).toBeVisible();
+    await expect(page.locator('#omephy-app')).toBeVisible();
   });
 
   test('GET form submission is intercepted as SPA navigation', async ({ page }) => {
     await page.goto('/tasks');
     await page.evaluate(() => {
-      window.__stardatoAppNode = document.getElementById('stardato-app');
+      window.__omephyAppNode = document.getElementById('omephy-app');
     });
 
     await page.getByPlaceholder('Buscar tareas…').fill('informe');
@@ -267,11 +267,11 @@ test.describe('Upgrade v2 Fase 2', () => {
 
     await expect(page).toHaveURL(/\/tasks\?q=informe/);
     await expect(page.locator('#task-list')).toContainText('Preparar el informe semanal');
-    const sameNode = await page.evaluate(() => window.__stardatoAppNode === document.getElementById('stardato-app'));
+    const sameNode = await page.evaluate(() => window.__omephyAppNode === document.getElementById('omephy-app'));
     expect(sameNode).toBe(true);
   });
 
-  test('exposes data-stardato-loading while a navigation fetch is in flight', async ({ page }) => {
+  test('exposes data-omephy-loading while a navigation fetch is in flight', async ({ page }) => {
     await page.goto('/');
     await page.route('**/about', async (route) => {
       await new Promise((resolve) => setTimeout(resolve, 500));
@@ -279,18 +279,18 @@ test.describe('Upgrade v2 Fase 2', () => {
     });
 
     await page.getByRole('link', { name: 'Acerca', exact: true }).click();
-    await expect(page.locator('html')).toHaveAttribute('data-stardato-loading', 'true');
+    await expect(page.locator('html')).toHaveAttribute('data-omephy-loading', 'true');
     await expect(page).toHaveURL(/\/about$/);
-    await expect(page.locator('html')).not.toHaveAttribute('data-stardato-loading', 'true');
+    await expect(page.locator('html')).not.toHaveAttribute('data-omephy-loading', 'true');
   });
 
-  test('follows X-Stardato-Redirect from a navigation response', async ({ page }) => {
+  test('follows X-Omephy-Redirect from a navigation response', async ({ page }) => {
     await page.goto('/');
     await page.route('**/about', async (route) => {
-      if (route.request().headers()['x-stardato-navigation'] === '1') {
+      if (route.request().headers()['x-omephy-navigation'] === '1') {
         await route.fulfill({
           status: 200,
-          headers: { 'Content-Type': 'text/event-stream', 'X-Stardato-Redirect': '/products' },
+          headers: { 'Content-Type': 'text/event-stream', 'X-Omephy-Redirect': '/products' },
           body: '',
         });
         return;
@@ -342,7 +342,7 @@ test.describe('Upgrade v2 Fase 3', () => {
   test('hover prefetches the link target and click reuses the cache', async ({ page }) => {
     let aboutFetches = 0;
     page.on('request', (req) => {
-      if (req.url().endsWith('/about') && req.headers()['x-stardato-navigation']) {
+      if (req.url().endsWith('/about') && req.headers()['x-omephy-navigation']) {
         aboutFetches++;
       }
     });
@@ -353,7 +353,7 @@ test.describe('Upgrade v2 Fase 3', () => {
 
     await page.getByRole('link', { name: 'Acerca', exact: true }).click();
     await expect(page).toHaveURL(/\/about$/);
-    await expect(page.getByText('Acerca de Stardato')).toBeVisible();
+    await expect(page.getByText('Acerca de Omephy')).toBeVisible();
     expect(aboutFetches).toBe(1);
   });
 
@@ -392,7 +392,7 @@ test.describe('No-JS fallback', () => {
 
   test('direct URLs and links work without JavaScript', async ({ page }) => {
     await page.goto('/about');
-    await expect(page.getByText('Acerca de Stardato')).toBeVisible();
+    await expect(page.getByText('Acerca de Omephy')).toBeVisible();
 
     await page.getByRole('link', { name: 'Productos', exact: true }).click();
     await expect(page).toHaveURL(/\/products$/);
@@ -409,7 +409,7 @@ test.describe('No-JS fallback', () => {
     await expect(page.locator('#task-list')).not.toContainText('Revisar la navegación SPA');
 
     await page.getByPlaceholder('Título de la tarea').fill(title);
-    await page.locator('stardato-priority-slider input[type="range"]').evaluate((el) => {
+    await page.locator('omephy-priority-slider input[type="range"]').evaluate((el) => {
       el.value = '2';
     });
     await page.getByRole('button', { name: 'Crear tarea' }).click();
@@ -425,11 +425,11 @@ test.describe('Errors', () => {
     await expect(page.locator('body')).toContainText('404');
 
     const spa = await page.request.get('/definitely-missing', {
-      headers: { 'X-Stardato-Navigation': '1' },
+      headers: { 'X-Omephy-Navigation': '1' },
     });
     expect(spa.status()).toBe(404);
     expect(spa.headers()['content-type']).toContain('text/event-stream');
-    expect(decodeURIComponent(spa.headers()['x-stardato-title'] ?? '')).toContain('Error 404');
+    expect(decodeURIComponent(spa.headers()['x-omephy-title'] ?? '')).toContain('Error 404');
     const body = await spa.text();
     expect(body).toContain('event: datastar-patch-elements');
     expect(body).toContain('404');
@@ -444,11 +444,11 @@ test.describe('Errors', () => {
     // OPTIONS (not HEAD) so the SSE body is not stripped by HTTP semantics.
     const spa = await page.request.fetch('/about', {
       method: 'OPTIONS',
-      headers: { 'X-Stardato-Navigation': '1' },
+      headers: { 'X-Omephy-Navigation': '1' },
     });
     expect(spa.status()).toBe(405);
     expect(spa.headers()['allow']).toBe('GET, POST, PUT, PATCH, DELETE');
-    expect(decodeURIComponent(spa.headers()['x-stardato-title'] ?? '')).toContain('Error 405');
+    expect(decodeURIComponent(spa.headers()['x-omephy-title'] ?? '')).toContain('Error 405');
     expect(await spa.text()).toContain('event: datastar-patch-elements');
 
     // Fase 2: PUT/PATCH/DELETE are supported methods on existing routes.
@@ -458,9 +458,9 @@ test.describe('Errors', () => {
     });
     expect(put.status()).toBe(200);
     const del = await page.request.delete('/about', {
-      headers: { 'X-Stardato-Navigation': '1', Origin: 'http://127.0.0.1:8765' },
+      headers: { 'X-Omephy-Navigation': '1', Origin: 'http://127.0.0.1:8765' },
     });
     expect(del.status()).toBe(200);
-    expect(await del.text()).toContain('Acerca de Stardato');
+    expect(await del.text()).toContain('Acerca de Omephy');
   });
 });

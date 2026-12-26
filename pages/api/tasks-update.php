@@ -1,8 +1,8 @@
 <?php
 
-/** @var Stardato\DatastarAdapter $datastar */
-$store = new \Stardato\Demo\TaskStore();
-$signals = \Stardato\Demo\Signals::read($datastar);
+/** @var Omephy\DatastarAdapter $datastar */
+$store = new \Omephy\Demo\TaskStore();
+$signals = \Omephy\Demo\Signals::read($datastar);
 
 $id = (int) ($signals['taskId'] ?? $request->input('id', 0));
 $fields = [
@@ -16,7 +16,7 @@ if (!$request->isDatastar()) {
     try {
         $store->update($id, $fields);
     } catch (\InvalidArgumentException $ex) {
-        return new \Stardato\Response('', 303, [
+        return new \Omephy\Response('', 303, [
             'Location' => $url('/tasks/' . $id . '?' . http_build_query([
                 'error' => $ex->getMessage(),
                 'title' => $fields['title'],
@@ -27,7 +27,7 @@ if (!$request->isDatastar()) {
         ]);
     }
 
-    return new \Stardato\Response('', 303, ['Location' => $url('/tasks/' . $id . '?saved=1')]);
+    return new \Omephy\Response('', 303, ['Location' => $url('/tasks/' . $id . '?saved=1')]);
 }
 
 try {

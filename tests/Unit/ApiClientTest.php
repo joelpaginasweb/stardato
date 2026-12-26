@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Stardato\Tests\Unit;
+namespace Omephy\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
-use Stardato\ApiClient;
-use Stardato\ApiResponse;
-use Stardato\Request;
+use Omephy\ApiClient;
+use Omephy\ApiResponse;
+use Omephy\Request;
 
 final class ApiClientTest extends TestCase
 {
@@ -94,7 +94,7 @@ final class ApiClientTest extends TestCase
                 'accept-language' => 'es-ES',
                 'host' => 'evil.example',
                 'x-custom' => 'must-not-forward',
-                'x-stardato-navigation' => '1',
+                'x-omephy-navigation' => '1',
             ],
         ));
 
@@ -106,7 +106,7 @@ final class ApiClientTest extends TestCase
         $this->assertSame('es-ES', $headers['accept-language']);
         $this->assertArrayNotHasKey('host', $headers);
         $this->assertArrayNotHasKey('x-custom', $headers);
-        $this->assertArrayNotHasKey('x-stardato-navigation', $headers);
+        $this->assertArrayNotHasKey('x-omephy-navigation', $headers);
     }
 
     public function testPerRequestHeaderOverridesForwardedContext(): void
@@ -386,13 +386,13 @@ final class ApiClientTest extends TestCase
 
         $this->assertNotNull($response->elapsedMs());
         $this->assertGreaterThanOrEqual(0.0, $response->elapsedMs());
-        $this->assertNull((new \Stardato\ApiResponse(200))->elapsedMs());
+        $this->assertNull((new \Omephy\ApiResponse(200))->elapsedMs());
     }
 
     public function testTraceIsLoggedWhenEnabled(): void
     {
         $logFile = sys_get_temp_dir() . DIRECTORY_SEPARATOR
-            . 'stardato-api-trace-' . str_replace('.', '', uniqid('', true)) . '.log';
+            . 'omephy-api-trace-' . str_replace('.', '', uniqid('', true)) . '.log';
         $previousLog = ini_set('error_log', $logFile);
         $previousErrors = ini_set('log_errors', '1');
 
@@ -414,7 +414,7 @@ final class ApiClientTest extends TestCase
             unlink($logFile);
         }
 
-        $this->assertStringContainsString('[stardato-api] GET http://api.test/ping -> 200', $contents);
+        $this->assertStringContainsString('[omephy-api] GET http://api.test/ping -> 200', $contents);
         $this->assertStringContainsString('ms)', $contents);
     }
 

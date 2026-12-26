@@ -1,5 +1,5 @@
 <?php
-$setTitle('Productos — Stardato SPA');
+$setTitle('Productos — Omephy SPA');
 
 $products = [
     ['id' => 1, 'name' => 'Motor Hypermedia Core', 'price' => '$0 (MIT)'],

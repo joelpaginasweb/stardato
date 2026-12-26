@@ -1,6 +1,9 @@
 {
-    "name": "stardato/frame-spa-hyper",
-    "description": "Stardato — A Hypermedia-first UI framework for building SPAs with PHP, Datastar, and native Web Components.",
+
+
+    "name": "joelpaginasweb/omephy",
+    "description": "Omephy — A Hypermedia-first UI framework for building SPAs with PHP, Datastar, and native Web Components.",
+    "keywords": ["omephy", "framework", "hypermedia", "datastar", "spa", "web-components", "php"],
     "type": "project",
     "license": "MIT",
     "require": {
@@ -13,13 +16,21 @@
     },
     "autoload": {
         "psr-4": {
-            "Stardato\\": "core/",
-            "Stardato\\Demo\\": "demo/"
+            "Omephy\\": "core/",
+            "Omephy\\Demo\\": "demo/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Stardato\\Tests\\": "tests/"
+            "Omephy\\Tests\\": "tests/"
         }
-    }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+
+
 }
